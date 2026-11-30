@@ -1,7 +1,11 @@
+import SignupPage from './SignupPage.jsx'
 import LoginPage from './LoginPage.jsx'
 export default function App() {
   if (window.location.pathname === '/login') {
   return <LoginPage />
+}
+if (window.location.pathname === '/signup') {
+  return <SignupPage />
 }
   return (
     <main className="mx-auto max-w-3xl px-6 py-20">
@@ -12,6 +16,7 @@ export default function App() {
       <a href="/login" className="mt-6 inline-block underline">
         Log in
       </a>
+      <a href="/signup" className="ml-4 underline">Sign up</a>
     </main>
   )
 }
