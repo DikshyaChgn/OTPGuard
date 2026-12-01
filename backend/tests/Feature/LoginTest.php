@@ -34,8 +34,37 @@ class LoginTest extends TestCase
         $this->postJson('/login', [
             'email' => $user->email,
             'password' => 'test-password',
-        ])->assertOk();
+        ])->assertOk()
+            ->assertCookieMissing(auth()->guard()->getRecallerName());
 
         $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_logout_ends_the_session_and_rotates_the_remember_token(): void
+    {
+        $user = User::factory()->create(['remember_token' => 'old-token']);
+
+        $this->actingAs($user)->postJson('/logout')->assertNoContent();
+
+        $this->assertGuest();
+        $this->assertNotSame('old-token', $user->refresh()->getRememberToken());
+        $this->getJson('/applications')->assertUnauthorized();
+    }
+
+    public function test_user_can_choose_to_be_remembered(): void
+    {
+        $user = User::factory()->create([
+            'password' => Hash::make('test-password'),
+        ]);
+
+        $this->postJson('/login', [
+            'email' => $user->email,
+            'password' => 'test-password',
+            'remember' => true,
+        ])->assertOk()
+            ->assertCookie(auth()->guard()->getRecallerName());
+
+        $this->assertAuthenticatedAs($user);
+        $this->assertNotEmpty($user->refresh()->getRememberToken());
     }
 }

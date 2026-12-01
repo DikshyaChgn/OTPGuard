@@ -109,3 +109,44 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+:root {
+  --text: #c3cbd7;
+  --text-h: #f8fafc;
+  --bg: #121a29;
+  --surface: #192334;
+  --sidebar: #0a101c;
+  --border: #354155;
+  --code-bg: var(--surface);
+  color-scheme: dark;
+}
+
+#root input:not([type="checkbox"]) {
+  background: var(--surface);
+  border-color: #697990;
+  color: var(--text-h);
+}
+
+#root input::placeholder {
+  color: var(--text);
+}
+
+#root :is(a, button, input):focus-visible {
+  outline: 2px solid var(--text-h);
+  outline-offset: 3px;
+}
+
+.otp-primary {
+  background: var(--text-h);
+  color: var(--bg);
+  font-weight: 650;
+}
+
+.otp-primary:hover {
+  background: #e2e8f0;
+}
+
+.otp-primary:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}

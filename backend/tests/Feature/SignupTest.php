@@ -18,13 +18,14 @@ class SignupTest extends TestCase
         $this->postJson('/signup', [
             'name' => 'Signup Test',
             'email' => 'signup-test@example.com',
+            'phone_number' => '9841234567',
             'password' => $password,
             'password_confirmation' => $password,
         ])->assertCreated();
 
         $user = User::where('email', 'signup-test@example.com')->firstOrFail();
-
         $this->assertSame('Signup Test', $user->name);
+        $this->assertSame('+9779841234567', $user->phone_number);
         $this->assertTrue(Hash::check($password, $user->password));
     }
 
@@ -35,6 +36,7 @@ class SignupTest extends TestCase
     $this->postJson('/signup', [
         'name' => 'Another User',
         'email' => $existingUser->email,
+        'phone_number' => '9841234567',
         'password' => 'SignupTest123!',
         'password_confirmation' => 'SignupTest123!',
     ])->assertUnprocessable()
