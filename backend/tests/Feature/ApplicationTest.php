@@ -135,4 +135,160 @@ public function test_application_key_authentication_rejects_revoked_keys(): void
 
     $this->getJson('/_test/application-key', $headers)->assertUnauthorized();
 }
+
+public function test_otp_send_creates_a_challenge_for_the_authenticated_application(): void
+{
+    \Illuminate\Support\Facades\Event::fake([
+    \App\Events\OtpDeliveryRequested::class,
+    ]);
+
+    $owner = User::factory()->create();
+    $application = $owner->applications()->create(['name' => 'My Shop']);
+    $payload = ['recipient' => '+12025550123'];
+
+    $this->postJson('/api/otp/send', $payload)->assertUnauthorized();
+    $this->assertDatabaseCount('otp_challenges', 0);
+
+    $key = $this->actingAs($owner)
+        ->postJson('/applications/'.$application->id.'/keys')
+        ->assertCreated()
+        ->json('secret');
+
+    $challenge = $this->postJson('/api/otp/send', $payload, [
+        'Authorization' => 'Bearer '.$key,
+    ])->assertCreated()->assertJsonStructure([
+        'challenge_id',
+        'expires_at',
+    ])->assertJsonMissingPath('code')->json();
+
+    $this->assertDatabaseHas('otp_challenges', [
+        'id' => $challenge['challenge_id'],
+        'application_id' => $application->id,
+        'recipient' => $payload['recipient'],
+    ]);
+
+    \Illuminate\Support\Facades\Event::assertDispatched(
+    \App\Events\OtpDeliveryRequested::class,
+    fn ($event) => $event->challengeId === $challenge['challenge_id']
+        && $event->recipient === $payload['recipient']
+        && preg_match('/\A[0-9]{6}\z/', $event->code) === 1
+);
+}
+
+public function test_otp_verify_accepts_a_code_only_once(): void
+{
+    $owner = User::factory()->create();
+    $application = $owner->applications()->create(['name' => 'My Shop']);
+
+    $key = $this->actingAs($owner)
+        ->postJson('/applications/'.$application->id.'/keys')
+        ->assertCreated()
+        ->json('secret');
+
+    $challengeId = (string) \Illuminate\Support\Str::uuid();
+    $code = '012345';
+
+    \Illuminate\Support\Facades\DB::table('otp_challenges')->insert([
+        'id' => $challengeId,
+        'application_id' => $application->id,
+        'recipient' => '+12025550123',
+        'code_hash' => hash_hmac('sha256', $challengeId.':'.$code, config('app.key')),
+        'expires_at' => now()->addMinutes(5),
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    $payload = ['challenge_id' => $challengeId, 'code' => $code];
+    $headers = ['Authorization' => 'Bearer '.$key];
+
+    $this->postJson('/api/otp/verify', $payload, $headers)
+        ->assertOk()
+        ->assertJsonPath('verified', true);
+
+    $this->postJson('/api/otp/verify', $payload, $headers)
+        ->assertUnprocessable()
+        ->assertJsonPath('verified', false);
+}
+
+public function test_otp_verify_rejects_expired_and_locked_challenges(): void
+{
+    $owner = User::factory()->create();
+    $application = $owner->applications()->create(['name' => 'My Shop']);
+
+    $key = $this->actingAs($owner)
+        ->postJson('/applications/'.$application->id.'/keys')
+        ->assertCreated()
+        ->json('secret');
+
+    $headers = ['Authorization' => 'Bearer '.$key];
+    $url = '/api/otp/verify';
+    $correctCode = '012345';
+    $now = now();
+
+    $expiredId = (string) \Illuminate\Support\Str::uuid();
+    $activeId = (string) \Illuminate\Support\Str::uuid();
+
+    foreach ([
+        $expiredId => $now->copy()->subSecond(),
+        $activeId => $now->copy()->addMinutes(5),
+    ] as $id => $expiresAt) {
+        \Illuminate\Support\Facades\DB::table('otp_challenges')->insert([
+            'id' => $id,
+            'application_id' => $application->id,
+            'recipient' => '+12025550123',
+            'code_hash' => hash_hmac('sha256', $id.':'.$correctCode, config('app.key')),
+            'expires_at' => $expiresAt,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+    }
+
+    $this->postJson($url, ['challenge_id' => $expiredId, 'code' => $correctCode], $headers)
+        ->assertUnprocessable()
+        ->assertJsonPath('verified', false);
+
+    for ($attempt = 0; $attempt < 5; $attempt++) {
+        $this->postJson($url, ['challenge_id' => $activeId, 'code' => '999999'], $headers)
+            ->assertUnprocessable()
+            ->assertJsonPath('verified', false);
+    }
+
+    $this->assertDatabaseHas('otp_challenges', [
+        'id' => $activeId,
+        'failed_attempts' => 5,
+        'consumed_at' => null,
+    ]);
+
+    $this->postJson($url, ['challenge_id' => $activeId, 'code' => $correctCode], $headers)
+        ->assertUnprocessable()
+        ->assertJsonPath('verified', false);
+}
+
+public function test_generated_otp_can_be_verified_from_the_delivery_event(): void
+{
+    $events = \Illuminate\Support\Facades\Event::fake([
+        \App\Events\OtpDeliveryRequested::class,
+    ]);
+
+    $owner = User::factory()->create();
+    $application = $owner->applications()->create(['name' => 'My Shop']);
+    $key = $this->actingAs($owner)
+        ->postJson('/applications/'.$application->id.'/keys')
+        ->assertCreated()
+        ->json('secret');
+
+    $headers = ['Authorization' => 'Bearer '.$key];
+
+    $challengeId = $this->postJson('/api/otp/send', [
+        'recipient' => '+12025550123',
+    ], $headers)->assertCreated()->json('challenge_id');
+
+    $events->assertDispatchedTimes(\App\Events\OtpDeliveryRequested::class, 1);
+    $delivery = $events->dispatched(\App\Events\OtpDeliveryRequested::class)->first()[0];
+
+    $this->postJson('/api/otp/verify', [
+        'challenge_id' => $challengeId,
+        'code' => $delivery->code,
+    ], $headers)->assertOk()->assertJsonPath('verified', true);
+}
 }
