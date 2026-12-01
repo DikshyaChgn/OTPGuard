@@ -2,6 +2,7 @@ import { useState } from 'react'
 export default function LoginPage() {
 
     const [message, setMessage] = useState('')
+    const [showPassword, setShowPassword] = useState(false)
 
 async function handleSubmit(event) {
   event.preventDefault()
@@ -31,13 +32,17 @@ async function handleSubmit(event) {
       body: JSON.stringify({
         email: form.get('email'),
         password: form.get('password'),
+        remember: form.has('remember'),
       }),
     })
 
     const data = await response.json()
-    setMessage(
-      response.ok ? 'Logged in successfully.' : data.message || 'Login failed.',
-    )
+    if (response.ok) {
+  window.location.assign('/dashboard')
+  return
+}
+
+setMessage(data.message || 'Login failed.')
   } catch {
     setMessage('Could not complete login. Try again.')
   }
@@ -64,20 +69,42 @@ return (
           Password
           <input
             className="rounded border px-3 py-2"
-            type="password"
+            id="login-password"
+            type={showPassword ? 'text' : 'password'}
             name="password"
             autoComplete="current-password"
             required
           />
         </label>
 
-        <button className="rounded bg-indigo-700 px-4 py-2 text-white" type="submit">
+        <button
+          type="button"
+          className="justify-self-start text-sm underline"
+          aria-controls="login-password"
+          onClick={() => setShowPassword((visible) => !visible)}
+        >
+          {showPassword ? 'Hide password' : 'Show password'}
+        </button>
+
+        <a href="/forgot-password" className="justify-self-start text-sm underline">
+          Forgot your password?
+        </a>
+
+        <label className="flex items-center gap-2">
+          <input type="checkbox" name="remember" />
+          Remember me
+        </label>
+
+        <button className="otp-primary rounded px-4 py-2" type="submit">
           Log in
         </button>
         {message && <p role="status">{message}</p>}
       </form>
 
-      <a href="/" className="mt-4 inline-block underline">Back to home</a>
+      <p className="mt-4">
+        New to OTPGuard? <a href="/signup" className="underline">Sign up</a>
+      </p>
+      <a href="/" className="mt-2 inline-block underline">Back to home</a>
     </main>
   )
 }
