@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
@@ -111,3 +112,67 @@ if (! str_starts_with($phoneNumber, '+977')) {
 
     return response()->json(['message' => 'Account created. You can now log in.'], 201);
 })->middleware('throttle:5,1');
+
+Route::post('/applications', function (Request $request) {
+    $validated = $request->validate([
+        'name' => ['required', 'string', 'max:255'],
+    ]);
+
+    $application = $request->user()->applications()->create($validated);
+
+    return response()->json($application, 201);
+})->middleware('auth');
+
+Route::get('/applications', function (Request $request) {
+    $applications = $request->user()->applications()->latest()->get();
+
+    return response()->json($applications);
+})->middleware('auth');
+
+Route::get('/applications/{id}', function (Request $request, string $id) {
+    return response()->json($request->user()->applications()->findOrFail($id));
+})->whereNumber('id')->middleware('auth');
+
+Route::get('/applications/{id}/keys', function (Request $request, string $id) {
+    $application = $request->user()->applications()->findOrFail($id);
+    $keys = DB::table('application_api_keys')->where('application_id', $application->id)
+        ->latest('id')->get(['id', 'name', 'prefix', 'created_at']);
+
+    return response()->json($keys);
+})->whereNumber('id')->middleware('auth');
+
+Route::post('/applications/{id}/keys', function (Request $request, string $id) {
+    $application = $request->user()->applications()->findOrFail($id);
+    $validated = $request->validate(['name' => ['nullable', 'string', 'max:100']]);
+    $secret = 'otpg_'.bin2hex(random_bytes(32));
+    $key = [
+        'name' => $validated['name'] ?? null,
+        'prefix' => substr($secret, 0, 16),
+        'created_at' => now(),
+    ];
+    $key['id'] = DB::table('application_api_keys')->insertGetId([
+        ...$key,
+        'application_id' => $application->id,
+        'secret_hash' => hash('sha256', $secret),
+    ]);
+
+    return response()->json([...$key, 'secret' => $secret], 201)
+        ->header('Cache-Control', 'no-store');
+})->whereNumber('id')->middleware(['auth', 'throttle:20,1']);
+
+Route::delete('/applications/{id}/keys/{keyId}', function (
+    Request $request,
+    string $id,
+    string $keyId
+) {
+    $application = $request->user()->applications()->findOrFail($id);
+
+    $deleted = DB::table('application_api_keys')
+        ->where('application_id', $application->id)
+        ->where('id', $keyId)
+        ->delete();
+
+    abort_if($deleted === 0, 404);
+
+    return response()->noContent();
+})->whereNumber(['id', 'keyId'])->middleware('auth');
