@@ -1,5 +1,9 @@
 import SignupPage from './SignupPage.jsx'
 import LoginPage from './LoginPage.jsx'
+import ApplicationsPage from './ApplicationsPage.jsx'
+import CreateApplicationPage from './CreateApplicationPage.jsx'
+import ApplicationDetailsPage from './ApplicationDetailsPage.jsx'
+import DashboardPage from './DashboardPage.jsx'
 import PasswordRecoveryPage from './PasswordRecoveryPage.jsx'
 export default function App() {
   if (window.location.pathname === '/login') {
@@ -8,6 +12,19 @@ export default function App() {
 if (window.location.pathname === '/signup') {
   return <SignupPage />
 }
+  if (window.location.pathname === '/applications') {
+    return <ApplicationsPage />
+  }
+  if (window.location.pathname === '/applications/create') {
+    return <CreateApplicationPage />
+  }
+  const applicationMatch = window.location.pathname.match(/^\/applications\/([0-9]+)$/)
+  if (applicationMatch) {
+    return <ApplicationDetailsPage id={applicationMatch[1]} />
+  }
+  if (window.location.pathname === '/dashboard') {
+    return <DashboardPage />
+  }
   if (window.location.pathname === '/forgot-password') {
     return <PasswordRecoveryPage />
   }
