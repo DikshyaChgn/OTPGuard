@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+        'sociair' => [
+        'token' => env('SOCIAIR_API_TOKEN'),
+        'url' => 'https://sms.sociair.com/api/sms',
+    ],
+
 ];
+
+
