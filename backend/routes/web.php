@@ -2,12 +2,13 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use App\Models\User;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Str;
+use App\Http\Controllers\ApplicationController;
+use App\Http\Controllers\ApplicationKeyController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\EmailVerificationController;
+use App\Http\Controllers\PasswordResetController;
+use App\Http\Middleware\EnsureUserIsAdmin;
 
 Route::get('/', function () {
     return view('welcome');
@@ -19,160 +20,67 @@ Route::get('/csrf-token', function (Request $request) {
     ])->header('Cache-Control', 'no-store');
 });
 
-Route::post('/login', function (Request $request) {
-    $validated = $request->validate([
-        'email' => ['required', 'string', 'email'],
-        'password' => ['required', 'string'],
-        'remember' => ['sometimes', 'boolean'],
-    ]);
-
-    $credentials = [
-        'email' => $validated['email'],
-        'password' => $validated['password'],
-    ];
-
-    if (! Auth::attempt($credentials, $request->boolean('remember'))) {
-        return response()->json(['message' => 'Invalid email or password.'], 401);
-    }
-
-    $request->session()->regenerate();
-
-    return response()->json(['message' => 'Logged in successfully.']);
-})->middleware('throttle:5,1');
+Route::middleware(['guest', 'throttle:5,1'])->group(function () {
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/signup', [AuthController::class, 'signup']);
+});
 
 Route::get('/account', function (Request $request) {
-    return response()->json($request->user()->only(['name', 'email']))
+    $user = $request->user();
+
+    return response()->json([
+        ...$user->only(['name', 'email', 'role']),
+        'email_verified' => $user->hasVerifiedEmail(),
+    ])
         ->header('Cache-Control', 'no-store');
 })->middleware('auth');
 
-Route::post('/logout', function (Request $request) {
-    Auth::logout();
-    $request->session()->invalidate();
-    $request->session()->regenerateToken();
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('auth');
 
-    return response()->noContent();
-})->middleware('auth');
+Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLink'])
+    ->middleware('throttle:5,1');
 
-Route::post('/forgot-password', function (Request $request) {
-    $validated = $request->validate(['email' => ['required', 'email', 'max:255']]);
+Route::get('/reset-password/{token}', [PasswordResetController::class, 'redirectToResetForm'])
+    ->name('password.reset');
 
-    Password::sendResetLink($validated);
+Route::post('/reset-password', [PasswordResetController::class, 'reset'])
+    ->middleware('throttle:5,1');
 
-    return response()->json(['message' => 'If an account exists for that email, we’ll send a reset link.']);
-})->middleware('throttle:5,1');
+Route::get('/email/verify', [EmailVerificationController::class, 'notice'])
+    ->middleware('auth')->name('verification.notice');
 
-Route::get('/reset-password/{token}', function (Request $request, string $token) {
-    $query = http_build_query(['token' => $token, 'email' => $request->query('email')]);
+Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+    ->middleware(['auth', 'signed:relative', 'throttle:6,1'])->name('verification.verify');
 
-    return redirect()->away(rtrim(config('app.frontend_url'), '/').'/reset-password?'.$query);
-})->name('password.reset');
+Route::post('/email/verification-notification', [EmailVerificationController::class, 'resend'])
+    ->middleware(['auth', 'throttle:6,1'])->name('verification.send');
 
-Route::post('/reset-password', function (Request $request) {
-    $validated = $request->validate([
-        'email' => ['required', 'email', 'max:255'],
-        'token' => ['required', 'string'],
-        'password' => ['required', 'string', 'min:8', 'confirmed'],
-    ]);
+Route::group([
+    'middleware' => ['auth', 'verified'],
+    'where' => ['id' => '[0-9]+'],
+], function () {
+    Route::apiResource('applications', ApplicationController::class)
+        ->only(['index', 'store', 'show'])
+        ->parameters(['applications' => 'id']);
+});
 
-    $status = Password::reset($validated, function (User $user, string $password) {
-        $user->forceFill(['password' => $password]);
-        $user->setRememberToken(Str::random(60));
-        $user->save();
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/applications/{id}/keys', [ApplicationKeyController::class, 'index'])
+        ->whereNumber('id');
 
-        event(new \Illuminate\Auth\Events\PasswordReset($user));
+    Route::post('/applications/{id}/keys', [ApplicationKeyController::class, 'store'])
+        ->whereNumber('id')
+        ->middleware('throttle:20,1');
+
+    Route::delete('/applications/{id}/keys/{keyId}', [ApplicationKeyController::class, 'destroy'])
+        ->whereNumber(['id', 'keyId']);
+});
+
+Route::prefix('admin')
+    ->middleware(['auth', EnsureUserIsAdmin::class])
+    ->group(function () {
+        Route::get('/check', function () {
+            return response()->json(['message' => 'Admin access granted']);
+        });
     });
-
-    if ($status !== Password::PASSWORD_RESET) {
-        return response()->json(['message' => 'This reset link is invalid or expired. Request a new one.'], 422);
-    }
-
-    return response()->json(['message' => 'Password updated. You can now log in.']);
-})->middleware('throttle:5,1');
-
-Route::post('/signup', function (Request $request) {
-    $validated = $request->validate([
-        'name' => ['required', 'string', 'max:255'],
-        'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-        'password' => ['required', 'string', 'min:8', 'confirmed'],
-        'phone_number' => ['required', 'string', 'regex:/\A(?:\+977)?9[0-9]{9}\z/'],
-    ]);
-
-    $phoneNumber = $validated['phone_number'];
-
-if (! str_starts_with($phoneNumber, '+977')) {
-    $phoneNumber = '+977' . $phoneNumber;
-}
-
-    User::create([
-        'name' => $validated['name'],
-        'email' => $validated['email'],
-        'password' => Hash::make($validated['password']),
-        'phone_number' => $phoneNumber,
-    ]);
-
-    return response()->json(['message' => 'Account created. You can now log in.'], 201);
-})->middleware('throttle:5,1');
-
-Route::post('/applications', function (Request $request) {
-    $validated = $request->validate([
-        'name' => ['required', 'string', 'max:255'],
-    ]);
-
-    $application = $request->user()->applications()->create($validated);
-
-    return response()->json($application, 201);
-})->middleware('auth');
-
-Route::get('/applications', function (Request $request) {
-    $applications = $request->user()->applications()->latest()->get();
-
-    return response()->json($applications);
-})->middleware('auth');
-
-Route::get('/applications/{id}', function (Request $request, string $id) {
-    return response()->json($request->user()->applications()->findOrFail($id));
-})->whereNumber('id')->middleware('auth');
-
-Route::get('/applications/{id}/keys', function (Request $request, string $id) {
-    $application = $request->user()->applications()->findOrFail($id);
-    $keys = DB::table('application_api_keys')->where('application_id', $application->id)
-        ->latest('id')->get(['id', 'name', 'prefix', 'created_at']);
-
-    return response()->json($keys);
-})->whereNumber('id')->middleware('auth');
-
-Route::post('/applications/{id}/keys', function (Request $request, string $id) {
-    $application = $request->user()->applications()->findOrFail($id);
-    $validated = $request->validate(['name' => ['nullable', 'string', 'max:100']]);
-    $secret = 'otpg_'.bin2hex(random_bytes(32));
-    $key = [
-        'name' => $validated['name'] ?? null,
-        'prefix' => substr($secret, 0, 16),
-        'created_at' => now(),
-    ];
-    $key['id'] = DB::table('application_api_keys')->insertGetId([
-        ...$key,
-        'application_id' => $application->id,
-        'secret_hash' => hash('sha256', $secret),
-    ]);
-
-    return response()->json([...$key, 'secret' => $secret], 201)
-        ->header('Cache-Control', 'no-store');
-})->whereNumber('id')->middleware(['auth', 'throttle:20,1']);
-
-Route::delete('/applications/{id}/keys/{keyId}', function (
-    Request $request,
-    string $id,
-    string $keyId
-) {
-    $application = $request->user()->applications()->findOrFail($id);
-
-    $deleted = DB::table('application_api_keys')
-        ->where('application_id', $application->id)
-        ->where('id', $keyId)
-        ->delete();
-
-    abort_if($deleted === 0, 404);
-
-    return response()->noContent();
-})->whereNumber(['id', 'keyId'])->middleware('auth');

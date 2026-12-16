@@ -1,7 +1,15 @@
 import { useEffect, useState } from 'react'
 import './DashboardPage.css'
 
-export default function PortalLayout({ currentPage, children }) {
+const developerNavigationGroups = [
+  { title: 'Messaging', items: ['Templates', 'Bulk SMS'] },
+  { title: 'Billing', items: ['Credits', 'Top ups'] },
+  { title: 'Monitoring', items: ['OTP Logs', 'SMS Logs', 'Activity'] },
+]
+
+const developerResources = ['Documentation', 'Code examples', 'Contact support']
+
+export default function PortalLayout({ currentPage, children, admin = false }) {
   const [loggingOut, setLoggingOut] = useState(false)
   const [logoutError, setLogoutError] = useState('')
   const [account, setAccount] = useState(null)
@@ -32,6 +40,8 @@ export default function PortalLayout({ currentPage, children }) {
     .map((part) => Array.from(part)[0]).join('').toUpperCase() || 'OG'
 
   async function logOut() {
+    if (!window.confirm('Are you sure you want to log out?')) return
+
     setLoggingOut(true)
     setLogoutError('')
 
@@ -53,27 +63,50 @@ export default function PortalLayout({ currentPage, children }) {
     }
   }
 
+  const dashboardPath = admin ? '/admin/dashboard' : '/dashboard'
+
   return (
     <div className="otp-dashboard">
       <aside className="otp-dashboard-sidebar">
-        <a className="otp-dashboard-brand" href="/dashboard">
+        <a className="otp-dashboard-brand" href={dashboardPath}>
           <span aria-hidden="true">OG</span> OTPGuard
         </a>
-        <nav className="otp-dashboard-nav-group" aria-label="Developer portal">
+        <nav className="otp-dashboard-nav-group" aria-label={admin ? 'Admin portal' : 'Developer portal'}>
           <h2>Overview</h2>
           <ul>
             <li>
-              <a href="/dashboard" aria-current={currentPage === 'dashboard' ? 'page' : undefined}>
+              <a href={dashboardPath} aria-current={currentPage === 'dashboard' ? 'page' : undefined}>
                 Dashboard
               </a>
             </li>
-            <li>
-              <a href="/applications" aria-current={currentPage === 'applications' ? 'page' : undefined}>
-                Applications
-              </a>
-            </li>
+            {!admin && (
+              <li>
+                <a href="/applications" aria-current={currentPage === 'applications' ? 'page' : undefined}>
+                  Applications
+                </a>
+              </li>
+            )}
           </ul>
+          {!admin && developerNavigationGroups.map(({ title, items }) => (
+            <div key={title} className="otp-dashboard-nav-section">
+              <h2>{title}</h2>
+              <ul>
+                {items.map((item) => (
+                  <li key={item}><span className="otp-dashboard-nav-placeholder" role="link" aria-disabled="true">{item}</span></li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </nav>
+        {!admin && (
+          <nav className="otp-dashboard-nav-group otp-dashboard-resources" aria-label="Resources">
+            <ul>
+              {developerResources.map((item) => (
+                <li key={item}><span className="otp-dashboard-nav-placeholder" role="link" aria-disabled="true">{item}</span></li>
+              ))}
+            </ul>
+          </nav>
+        )}
         <details className="otp-dashboard-account">
           <summary>
             <span className="otp-dashboard-avatar" aria-hidden="true">{initials}</span>

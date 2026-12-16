@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import { AuthPage, PasswordVisibilityButton } from './AuthPage.jsx'
 
 export default function SignupPage() {
   const [message, setMessage] = useState('')
+  const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmation, setShowConfirmation] = useState(false)
@@ -12,6 +14,12 @@ export default function SignupPage() {
     const form = event.currentTarget
     const fields = new FormData(form)
     setMessage('')
+    if (fields.get('password') !== fields.get('password_confirmation')) {
+      setErrors({ password_confirmation: ['The passwords do not match.'] })
+      return
+    }
+
+    setErrors({})
     setSubmitting(true)
 
     try {
@@ -35,17 +43,34 @@ export default function SignupPage() {
         body: JSON.stringify(Object.fromEntries(fields)),
       })
 
-      const data = await response.json()
-
       if (response.status === 201) {
-        form.reset()
-        setShowPassword(false)
-        setShowConfirmation(false)
-        setMessage('Account created. You can now log in.')
+        const notice = await response.json().catch(() => null)
+        window.location.replace(notice?.verification_email_sent === false
+          ? '/verify-email?delivery=failed'
+          : '/verify-email')
         return
       }
 
-      setMessage(data.message || 'Could not complete signup.')
+      const data = response.headers.get('content-type')?.includes('application/json')
+        ? await response.json()
+        : null
+
+      if (response.status === 422 && data?.errors && Object.keys(data.errors).length) {
+        setErrors(data.errors)
+        return
+      }
+
+      if (response.status === 429) {
+        setMessage('Too many requests. Wait a minute and try again.')
+      } else if (response.status === 419) {
+        setMessage('Your session expired. Refresh the page and try again.')
+      } else if (response.redirected) {
+        setMessage('Signup was redirected. If you are signed in, open your dashboard or log out first.')
+      } else {
+        setMessage(response.status < 500 && data?.message
+          ? data.message
+          : 'The server could not complete signup. Try again.')
+      }
     } catch {
       setMessage('Could not complete signup. Try again.')
     } finally {
@@ -53,100 +78,112 @@ export default function SignupPage() {
     }
   }
 
+  function fieldProps(name) {
+    return {
+      'aria-invalid': Boolean(errors[name]?.length),
+      'aria-describedby': errors[name]?.length ? `signup-error-${name}` : undefined,
+      onChange: () => setErrors((current) => {
+        const updated = { ...current }
+        delete updated[name]
+        if (name === 'password') delete updated.password_confirmation
+        return updated
+      }),
+    }
+  }
+
   return (
-    <main className="mx-auto max-w-sm px-6 py-16 text-left">
-      <h1 className="text-3xl font-bold">Create an OTPGuard account</h1>
+    <AuthPage
+      title="Create an account"
+      footer={<>Already have an account? <a href="/login" className="auth-signin-link">Log in</a></>}
+    >
+      <form className="auth-form" onSubmit={handleSubmit}>
+        <div className="auth-field">
+          <label htmlFor="signup-name">Full name</label>
+          <input id="signup-name" name="name" autoComplete="name" placeholder="Full name" {...fieldProps('name')} required />
+          <FieldError name="name" errors={errors} />
+        </div>
 
-      <form className="mt-6 grid gap-4" onSubmit={handleSubmit}>
-        <label className="grid gap-1">
-          Name
+        <div className="auth-field">
+          <label htmlFor="signup-email">Email address</label>
           <input
-            className="rounded border px-3 py-2"
-            name="name"
-            autoComplete="name"
-            required
-          />
-        </label>
-
-        <label className="grid gap-1">
-          Email
-          <input
-            className="rounded border px-3 py-2"
+            id="signup-email"
             type="email"
             name="email"
             autoComplete="email"
+            placeholder="you@example.com"
+            {...fieldProps('email')}
             required
           />
-        </label>
+          <FieldError name="email" errors={errors} />
+        </div>
 
-        <label className="grid gap-1">
-          Mobile number
+        <div className="auth-field">
+          <label htmlFor="signup-phone">Phone number</label>
           <input
-            className="rounded border px-3 py-2"
+            id="signup-phone"
             type="tel"
             name="phone_number"
             autoComplete="tel"
-            placeholder="9841234567"
+            placeholder="+97798XXXXXXXX"
+            {...fieldProps('phone_number')}
             required
           />
-        </label>
+          <FieldError name="phone_number" errors={errors} />
+        </div>
 
-        <label className="grid gap-1">
-          Password
-          <input
-            className="rounded border px-3 py-2"
-            id="signup-password"
-            type={showPassword ? 'text' : 'password'}
-            name="password"
-            autoComplete="new-password"
-            minLength={8}
-            required
-          />
-        </label>
+        <div className="auth-field">
+          <label htmlFor="signup-password">Password</label>
+          <div className="auth-password">
+            <input
+              id="signup-password"
+              type={showPassword ? 'text' : 'password'}
+              name="password"
+              {...fieldProps('password')}
+              autoComplete="new-password"
+              placeholder="Password"
+              minLength={8}
+              required
+            />
+            <PasswordVisibilityButton visible={showPassword} onToggle={setShowPassword} fieldId="signup-password" label="password" />
+          </div>
+          <FieldError name="password" errors={errors} />
+        </div>
 
-        <button
-          type="button"
-          className="justify-self-start text-sm underline"
-          aria-controls="signup-password"
-          onClick={() => setShowPassword((visible) => !visible)}
-        >
-          {showPassword ? 'Hide password' : 'Show password'}
-        </button>
-
-        <label className="grid gap-1">
-          Confirm password
-          <input
-            className="rounded border px-3 py-2"
-            id="signup-password-confirmation"
-            type={showConfirmation ? 'text' : 'password'}
-            name="password_confirmation"
-            autoComplete="new-password"
-            required
-          />
-        </label>
-
-        <button
-          type="button"
-          className="justify-self-start text-sm underline"
-          aria-controls="signup-password-confirmation"
-          onClick={() => setShowConfirmation((visible) => !visible)}
-        >
-          {showConfirmation ? 'Hide password confirmation' : 'Show password confirmation'}
-        </button>
+        <div className="auth-field">
+          <label htmlFor="signup-password-confirmation">Confirm password</label>
+          <div className="auth-password">
+            <input
+              id="signup-password-confirmation"
+              type={showConfirmation ? 'text' : 'password'}
+              name="password_confirmation"
+              {...fieldProps('password_confirmation')}
+              autoComplete="new-password"
+              placeholder="Confirm password"
+              required
+            />
+            <PasswordVisibilityButton visible={showConfirmation} onToggle={setShowConfirmation} fieldId="signup-password-confirmation" label="password confirmation" />
+          </div>
+          <FieldError name="password_confirmation" errors={errors} />
+        </div>
 
         <button
-          className="otp-primary rounded px-4 py-2"
+          className="auth-submit"
           type="submit"
           disabled={submitting}
         >
-          {submitting ? 'Creating account…' : 'Sign up'}
+          {submitting ? 'Creating account…' : 'Create account'}
         </button>
 
-        <p role="status">{message}</p>
+        {message && <p role="alert" className="auth-error">{message}</p>}
       </form>
-
-      <a href="/login" className="mt-4 inline-block underline">Log in</a>
-      <a href="/" className="ml-4 inline-block underline">Back to home</a>
-    </main>
+    </AuthPage>
   )
+}
+
+function FieldError({ name, errors }) {
+  const error = errors[name]?.[0]
+
+  return error ? (
+    <p id={`signup-error-${name}`} role="alert" className="auth-error">{error}</p>
+  ) : null
 }

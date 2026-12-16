@@ -18,10 +18,11 @@ class PasswordRecoveryTest extends TestCase
         Notification::fake();
         $user = User::factory()->create(['remember_token' => 'old-token']);
 
-        $response = $this->postJson('/forgot-password', ['email' => $user->email])->assertOk();
+        $this->postJson('/forgot-password', ['email' => $user->email])->assertOk()
+            ->assertJsonPath('message', 'We’ve emailed you a password reset link.');
         $this->postJson('/forgot-password', ['email' => 'unknown@example.com'])
-            ->assertOk()
-            ->assertExactJson($response->json());
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('email');
         Notification::assertSentTo($user, ResetPassword::class);
         $notification = Notification::sent($user, ResetPassword::class)->sole();
 

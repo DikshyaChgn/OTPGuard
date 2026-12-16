@@ -1,3 +1,4 @@
+import { redirectToLogin } from './redirectToLogin.js'
 import { useEffect, useState } from 'react'
 import PortalLayout from './PortalLayout.jsx'
 import ApplicationKeys from './ApplicationKeys.jsx'
@@ -16,8 +17,7 @@ export default function ApplicationDetailsPage({ id }) {
           signal: controller.signal,
         })
         if (response.status === 401) {
-          window.location.replace('/login')
-          return
+          redirectToLogin()
         }
         if (response.status === 404) {
           setError('Application not found.')
