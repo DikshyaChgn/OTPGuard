@@ -1,3 +1,4 @@
+import { redirectToLogin } from './redirectToLogin.js'
 import { useState } from 'react'
 import PortalLayout from './PortalLayout.jsx'
 
@@ -37,7 +38,7 @@ export default function CreateApplicationPage() {
       })
 
       if (response.status === 401) {
-        window.location.replace('/login')
+        redirectToLogin()
         return
       }
 

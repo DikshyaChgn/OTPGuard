@@ -34,7 +34,10 @@ class OtpController extends Controller
 
         return response()->json([
             'challenge_id' => $challengeId,
-            'expires_at' => $expiresAt->toISOString(),
+            'expires_at' => $expiresAt->copy()->setTimezone('Asia/Kathmandu')->toISOString(true),
+            'expires_at_display' => $expiresAt->copy()
+                ->setTimezone('Asia/Kathmandu')
+                ->format('F j \a\t g:i:s A \i\n \N\e\p\a\l'),
         ], 201);
     }
 

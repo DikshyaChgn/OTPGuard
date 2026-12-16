@@ -1,3 +1,4 @@
+import { redirectToLogin } from './redirectToLogin.js'
 import { useEffect, useState } from 'react'
 
 export default function ApplicationKeys({ applicationId }) {
@@ -48,7 +49,7 @@ export default function ApplicationKeys({ applicationId }) {
         body: JSON.stringify({ name }),
       })
       if (response.status === 401) {
-        window.location.replace('/login')
+        redirectToLogin()
         return
       }
       const data = await response.json()
@@ -80,7 +81,7 @@ export default function ApplicationKeys({ applicationId }) {
         headers: { Accept: 'application/json', 'X-CSRF-TOKEN': token },
       })
       if (response.status === 401) {
-        window.location.replace('/login')
+        redirectToLogin()
         return
       }
       if (!response.ok) throw new Error()

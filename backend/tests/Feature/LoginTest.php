@@ -35,6 +35,7 @@ class LoginTest extends TestCase
             'email' => $user->email,
             'password' => 'test-password',
         ])->assertOk()
+            ->assertJsonPath('role', 'user')
             ->assertCookieMissing(auth()->guard()->getRecallerName());
 
         $this->assertAuthenticatedAs($user);
@@ -66,5 +67,30 @@ class LoginTest extends TestCase
 
         $this->assertAuthenticatedAs($user);
         $this->assertNotEmpty($user->refresh()->getRememberToken());
+    }
+
+    public function test_admin_login_returns_role_and_allows_admin_access(): void
+    {
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'password' => Hash::make('test-admin-password'),
+        ]);
+
+        $this->postJson('/login', [
+            'email' => $admin->email,
+            'password' => 'test-admin-password',
+        ])->assertOk()->assertJsonPath('role', 'admin');
+
+        $this->getJson('/account')->assertOk()->assertJsonPath('role', 'admin');
+        $this->getJson('/admin/check')->assertOk();
+    }
+
+    public function test_admin_route_requires_an_admin_session(): void
+    {
+        $this->getJson('/admin/check')->assertUnauthorized();
+
+        $this->actingAs(User::factory()->create())
+            ->getJson('/admin/check')
+            ->assertForbidden();
     }
 }

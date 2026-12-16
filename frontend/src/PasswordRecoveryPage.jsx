@@ -1,11 +1,11 @@
 import { useState } from 'react'
+import { AuthPage } from './AuthPage.jsx'
 
-export default function PasswordRecoveryPage({ resetPassword = false }) {
-  const [message, setMessage] = useState('')
+export default function PasswordRecoveryPage({ resetPassword = false, pathToken }) {
+  const [feedback, setFeedback] = useState(null)
   const [submitting, setSubmitting] = useState(false)
-  const [completed, setCompleted] = useState(false)
   const params = new URLSearchParams(window.location.search)
-  const token = params.get('token')
+  const token = pathToken ?? params.get('token')
   const endpoint = resetPassword ? '/reset-password' : '/forgot-password'
 
   async function handleSubmit(event) {
@@ -14,7 +14,7 @@ export default function PasswordRecoveryPage({ resetPassword = false }) {
     if (resetPassword) fields.token = token
 
     setSubmitting(true)
-    setMessage('')
+    setFeedback(null)
 
     try {
       const csrf = await fetch('/auth/csrf-token', {
@@ -32,58 +32,92 @@ export default function PasswordRecoveryPage({ resetPassword = false }) {
         body: JSON.stringify(fields),
       })
       const data = await response.json()
-      setMessage(data.message || 'Could not complete your request.')
       if (response.ok && resetPassword) {
-        window.history.replaceState(null, '', endpoint)
-        setCompleted(true)
+        window.location.replace('/login?password-reset=success')
+        return
       }
+
+      const emailError = !response.ok ? data.errors?.email?.[0] : null
+      setFeedback({
+        field: emailError ? 'email' : null,
+        text: emailError || data.message || 'Could not complete your request.',
+        error: !response.ok,
+      })
     } catch {
-      setMessage('Could not complete your request. Try again.')
+      setFeedback({ text: 'Could not complete your request. Try again.', error: true })
     } finally {
       setSubmitting(false)
     }
   }
 
-  const missingToken = resetPassword && !token && !completed
+  const emailError = feedback?.field === 'email' ? feedback.text : null
+  const missingToken = resetPassword && !token
 
   return (
-    <main className="mx-auto max-w-sm px-6 py-16 text-left">
-      <h1 className="text-3xl font-bold">
-        {resetPassword ? 'Reset your password' : 'Forgot your password?'}
-      </h1>
+    <AuthPage
+      title={resetPassword ? 'Reset your password' : 'Forgot your password?'}
+      footer={<>Return to <a href="/login" className="auth-signin-link">log in</a></>}
+    >
+      {!resetPassword && (
+        <p className="mt-3! text-sm text-[#acb7c6]">
+          Enter the email address on your account to request a password reset link.
+        </p>
+      )}
+
       {missingToken && (
-        <a className="mt-4 inline-block underline" href="/forgot-password">
+        <a className="auth-signin-link mt-4 inline-block" href="/forgot-password">
           Request a new reset link
         </a>
       )}
-      {!missingToken && !completed && (
-        <form className="mt-6 grid gap-4" onSubmit={handleSubmit}>
-          <label className="grid gap-1">
-            Email
-            <input className="rounded border px-3 py-2" type="email" name="email"
-              autoComplete="username" defaultValue={params.get('email') ?? ''} required />
+
+      {!missingToken && (
+        <form className="auth-form" onSubmit={handleSubmit}>
+          <label className="auth-field">
+            Email address
+            <input
+              type="email"
+              name="email"
+              autoComplete="username"
+              placeholder="you@example.com"
+              defaultValue={params.get('email') ?? ''}
+              required
+              aria-invalid={emailError ? true : undefined}
+              aria-describedby={emailError ? 'recovery-email-error' : undefined}
+              className={emailError ? 'border-[#ff9bad]!' : undefined}
+              onChange={() => {
+                if (emailError) setFeedback(null)
+              }}
+            />
           </label>
+          {emailError && (
+            <p id="recovery-email-error" className="auth-error" role="alert">{emailError}</p>
+          )}
           {resetPassword && (
             <>
-              <label className="grid gap-1">
+              <label className="auth-field">
                 New password
-                <input className="rounded border px-3 py-2" type="password" name="password"
-                  autoComplete="new-password" minLength={8} required />
+                <input type="password" name="password" autoComplete="new-password"
+                  placeholder="New password" minLength={8} required />
               </label>
-              <label className="grid gap-1">
+              <label className="auth-field">
                 Confirm new password
-                <input className="rounded border px-3 py-2" type="password" name="password_confirmation"
-                  autoComplete="new-password" minLength={8} required />
+                <input type="password" name="password_confirmation" autoComplete="new-password"
+                  placeholder="Confirm password" minLength={8} required />
               </label>
             </>
           )}
-          <button className="otp-primary rounded px-4 py-2" disabled={submitting}>
+          <button className="auth-submit" type="submit" disabled={submitting}>
             {submitting ? 'Please wait…' : resetPassword ? 'Reset password' : 'Send reset link'}
           </button>
         </form>
       )}
-      {message && <p className="mt-4" role="status">{message}</p>}
-      <a href="/login" className="mt-4 inline-block underline">Back to log in</a>
-    </main>
+
+      {feedback && !emailError && (
+        <p className={feedback.error ? 'auth-error mt-4!' : 'mt-4! text-sm text-[#acdfc9]'}
+          role={feedback.error ? 'alert' : 'status'}>
+          {feedback.text}
+        </p>
+      )}
+    </AuthPage>
   )
 }

@@ -1,3 +1,4 @@
+import { redirectToLogin } from './redirectToLogin.js'
 import { useEffect, useState } from 'react'
 import PortalLayout from './PortalLayout.jsx'
 
@@ -16,7 +17,7 @@ export default function DashboardPage() {
           signal: controller.signal,
         })
         if (response.status === 401) {
-          window.location.replace('/login')
+          redirectToLogin()
           return
         }
         if (!response.ok) throw new Error()
@@ -35,66 +36,30 @@ export default function DashboardPage() {
   return (
     <PortalLayout currentPage="dashboard">
       <div className="otp-overview">
-        <header className="otp-applications-header">
+        <header className="otp-dashboard-intro otp-overview-intro">
           <div>
             <h1>Dashboard</h1>
-            <p>Track applications, messaging, and credits.</p>
+            <p>Manage the applications that use your OTPGuard API keys.</p>
           </div>
-          <a className="otp-dashboard-action" href="/applications/create">Create application</a>
+          <a className="otp-dashboard-action" href="/applications/create">
+            <span aria-hidden="true">+</span> Create application
+          </a>
         </header>
 
-        <section className="otp-dashboard-panel otp-overview-credits" aria-labelledby="credit-balance">
-          <h2 id="credit-balance">Available credits</h2>
-          <p className="otp-overview-balance" aria-label="Balance unavailable">—</p>
-          <p>Credit balances and top-ups will appear when billing is connected.</p>
-        </section>
-
-        <dl className="otp-dashboard-metrics otp-overview-metrics" aria-label="Account overview">
-          <div><dt>Applications</dt><dd>{applications?.length ?? '—'}</dd></div>
-          <div><dt>OTP today</dt><dd aria-label="Unavailable">—</dd></div>
-          <div><dt>SMS today</dt><dd aria-label="Unavailable">—</dd></div>
-          <div><dt>Credits used today</dt><dd aria-label="Unavailable">—</dd></div>
-        </dl>
-
-        <div className="otp-overview-columns otp-overview-trends">
-          <section className="otp-dashboard-panel">
-            <h2>Usage trends</h2>
-            <p>OTP and SMS delivery over the last 7 days</p>
-            <div className="otp-overview-empty">Messaging metrics are unavailable.</div>
-          </section>
-          <section className="otp-dashboard-panel">
-            <h2>Credit usage</h2>
-            <p>Daily credit usage over the last 7 days</p>
-            <div className="otp-overview-empty">Credit usage is unavailable.</div>
-          </section>
-        </div>
-
-        <section className="otp-dashboard-panel">
-          <h2>Quick actions</h2>
-          <div className="otp-overview-actions">
-            <a href="/applications/create">Create an application <span aria-hidden="true">→</span></a>
-            <a href="/applications">Manage applications <span aria-hidden="true">→</span></a>
-          </div>
-        </section>
-
-        <div className="otp-overview-columns">
-          <section className="otp-dashboard-panel">
-            <h2>Recent transactions</h2>
-            <p>Transaction history is unavailable.</p>
-          </section>
-          <section className="otp-dashboard-panel">
-            <h2>Recent OTP activity</h2>
-            <p>OTP activity is unavailable.</p>
-          </section>
-        </div>
-
-        <section className="otp-dashboard-panel" aria-labelledby="recent-applications">
+        <section className="otp-dashboard-panel otp-overview-applications" aria-labelledby="recent-applications">
           <header className="otp-applications-header">
-            <h2 id="recent-applications">Your applications</h2>
-            <a className="otp-application-secondary" href="/applications">View all applications</a>
+            <div>
+              <h2 id="recent-applications">Your applications</h2>
+              {applications && (
+                <p>{applications.length} {applications.length === 1 ? 'application' : 'applications'} in your account</p>
+              )}
+            </div>
+            {applications?.length > 0 && (
+              <a className="otp-application-secondary" href="/applications">View all applications</a>
+            )}
           </header>
           {error && (
-            <div>
+            <div className="otp-overview-empty">
               <p role="alert">Couldn't load your applications.</p>
               <button type="button" onClick={() => {
                 setError(false)
@@ -102,15 +67,29 @@ export default function DashboardPage() {
               }}>Try again</button>
             </div>
           )}
-          {!error && applications === null && <p role="status">Loading applications…</p>}
+          {!error && applications === null && (
+            <p className="otp-overview-empty" role="status">Loading applications…</p>
+          )}
           {applications?.length === 0 && (
-            <p>No applications yet. <a href="/applications/create">Create your first application</a>.</p>
+            <div className="otp-overview-empty">
+              <h3>No applications yet</h3>
+              <p>Create an application to generate its API key.</p>
+            </div>
           )}
           {applications?.length > 0 && (
-            <ul>
-              {applications.slice(0, 5).map((application) => (
-                <li key={application.id}>
-                  <a className="otp-application-secondary" href={`/applications/${application.id}`}>{application.name}</a>
+            <ul className="otp-overview-list">
+              {applications.slice(0, 5).map(({ id, name, created_at }) => (
+                <li key={id}>
+                  <a href={`/applications/${id}`}>
+                    <span className="otp-overview-app-icon" aria-hidden="true">
+                      {Array.from(name.trim())[0]?.toUpperCase() || '#'}
+                    </span>
+                    <span className="otp-overview-app-information">
+                      <strong>{name}</strong>
+                      <span>Created <time dateTime={created_at}>{new Date(created_at).toLocaleDateString()}</time></span>
+                    </span>
+                    <span className="otp-overview-app-arrow" aria-hidden="true">→</span>
+                  </a>
                 </li>
               ))}
             </ul>

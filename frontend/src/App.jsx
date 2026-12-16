@@ -1,3 +1,7 @@
+import VerifyEmailPage from './VerifyEmailPage.jsx'
+import AdminDashboardPage from './AdminDashboardPage.jsx'
+import PublicInfoPage from './PublicInfoPage.jsx'
+import LandingPage from './LandingPage.jsx'
 import SignupPage from './SignupPage.jsx'
 import LoginPage from './LoginPage.jsx'
 import ApplicationsPage from './ApplicationsPage.jsx'
@@ -22,26 +26,22 @@ if (window.location.pathname === '/signup') {
   if (applicationMatch) {
     return <ApplicationDetailsPage id={applicationMatch[1]} />
   }
+  if (window.location.pathname === '/admin/dashboard') {
+    return <AdminDashboardPage />
+  }
   if (window.location.pathname === '/dashboard') {
     return <DashboardPage />
+  }
+  if (window.location.pathname === '/verify-email') {
+    return <VerifyEmailPage />
   }
   if (window.location.pathname === '/forgot-password') {
     return <PasswordRecoveryPage />
   }
-  if (window.location.pathname === '/reset-password') {
-    return <PasswordRecoveryPage resetPassword />
+  const resetMatch = window.location.pathname.match(/^\/reset-password(?:\/([^/]+))?$/)
+  if (resetMatch) {
+    return <PasswordRecoveryPage resetPassword pathToken={resetMatch[1]} />
   }
-  
-  return (
-    <main className="mx-auto max-w-3xl px-6 py-20">
-      <h1 className="text-4xl font-bold">OTPGuard</h1>
-      <p className="mt-4 text-lg">
-        Send and verify one-time passwords through a single API built for Nepal.
-      </p>
-      <a href="/login" className="mt-6 inline-block underline">
-        Log in
-      </a>
-      <a href="/signup" className="otp-primary ml-4 inline-block rounded px-4 py-2">Sign up</a>
-    </main>
-  )
+
+  return <PublicInfoPage pathname={window.location.pathname} fallback={<LandingPage />} />
 }
