@@ -1,0 +1,266 @@
+.otp-logs-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.otp-logs-page .otp-logs-header h1 {
+  font-size: clamp(32px, 4vw, 44px);
+}
+
+.otp-logs-header p {
+  font-size: 15px;
+}
+
+/* Summary statistics */
+
+.otp-logs-summary {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  padding: 20px 0;
+  margin: 0;
+  background: var(--dashboard-surface);
+  border: 1px solid var(--dashboard-border);
+  border-radius: 12px;
+}
+
+.otp-logs-summary > div {
+  padding: 0 18px;
+  border-right: 1px solid var(--dashboard-border);
+}
+
+.otp-logs-summary > div:last-child {
+  border-right: none;
+}
+
+.otp-logs-summary dt {
+  color: var(--dashboard-muted);
+  font-size: 13px;
+}
+
+.otp-logs-summary dd {
+  margin: 8px 0 0;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+/* Filters */
+
+.otp-logs-page .otp-logs-filter-section h2 {
+  font-size: 17px;
+  margin-bottom: 14px;
+}
+
+.otp-logs-filters {
+  display: grid;
+  grid-template-columns: minmax(200px, 2fr) repeat(4, minmax(125px, 1fr)) auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.otp-logs-filters input,
+.otp-logs-filters select,
+.otp-logs-page button {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 43px;
+  padding: 10px 12px;
+  background: var(--dashboard-navy);
+  color: var(--dashboard-text);
+  border: 1px solid var(--dashboard-border);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+}
+
+.otp-logs-filters input,
+.otp-logs-filters select {
+  width: 100%;
+}
+
+.otp-logs-filters input::placeholder {
+  color: var(--dashboard-muted);
+}
+
+.otp-logs-page button {
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.otp-logs-page button:hover:not(:disabled) {
+  background: #253148;
+}
+
+.otp-logs-page button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Empty state */
+
+.otp-logs-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  padding: 32px;
+  background: var(--dashboard-surface);
+  border: 1px solid var(--dashboard-border);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.otp-logs-empty p {
+  margin-bottom: 24px;
+  font-size: 14px;
+}
+
+.otp-logs-empty a,
+.otp-logs-empty button {
+  padding: 10px 16px;
+  color: var(--dashboard-text);
+  background: #253148;
+  border: 1px solid var(--dashboard-border);
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* OTP logs table */
+
+.otp-logs-table-panel {
+  background: var(--dashboard-surface);
+  border: 1px solid var(--dashboard-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.otp-logs-table-scroll {
+  overflow-x: auto;
+}
+
+.otp-logs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  text-align: left;
+}
+
+.otp-logs-table th,
+.otp-logs-table td {
+  padding: 16px;
+  border-bottom: 1px solid var(--dashboard-border);
+  white-space: nowrap;
+}
+
+.otp-logs-table th {
+  color: var(--dashboard-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.otp-logs-table tbody tr:hover {
+  background: #202c3d;
+}
+
+.otp-log-challenge-id {
+  font-family: monospace;
+  font-size: 12px;
+}
+
+/* Status badges */
+
+.otp-log-status {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.otp-log-status.sent {
+  background: #1e3a5f;
+  color: #93c5fd;
+}
+
+.otp-log-status.verified {
+  background: #153c2b;
+  color: #86efac;
+}
+
+.otp-log-status.failed,
+.otp-log-status.blocked {
+  background: #4a2028;
+  color: #fca5a5;
+}
+
+.otp-log-status.expired {
+  background: #49351b;
+  color: #fcd34d;
+}
+
+.otp-log-status.pending,
+.otp-log-status.unknown {
+  background: #374151;
+  color: #d1d5db;
+}
+
+/* Pagination */
+
+.otp-logs-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 16px;
+  color: var(--dashboard-muted);
+  font-size: 13px;
+}
+
+.otp-logs-pagination > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Responsive layout */
+
+@media (max-width: 1450px) {
+  .otp-logs-filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1050px) {
+  .otp-logs-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 20px;
+  }
+
+  .otp-logs-summary > div {
+    border-right: none;
+  }
+
+  .otp-logs-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .otp-logs-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .otp-logs-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .otp-logs-empty {
+    padding: 20px;
+  }
+}

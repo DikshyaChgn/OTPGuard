@@ -9,6 +9,7 @@ import CreateApplicationPage from './CreateApplicationPage.jsx'
 import ApplicationDetailsPage from './ApplicationDetailsPage.jsx'
 import DashboardPage from './DashboardPage.jsx'
 import PasswordRecoveryPage from './PasswordRecoveryPage.jsx'
+import OtpLogsPage from './OtpLogsPage.jsx'
 export default function App() {
   if (window.location.pathname === '/login') {
   return <LoginPage />
@@ -42,6 +43,9 @@ if (window.location.pathname === '/signup') {
   if (resetMatch) {
     return <PasswordRecoveryPage resetPassword pathToken={resetMatch[1]} />
   }
+  if (window.location.pathname === '/otp-logs') {
+  return <OtpLogsPage />
+}
 
   return <PublicInfoPage pathname={window.location.pathname} fallback={<LandingPage />} />
 }

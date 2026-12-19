@@ -137,10 +137,11 @@ function redirectAfterLogin({ role, email_verified: emailVerified }) {
   }
 
   const isPortalPage =
-    path === '/dashboard' ||
-    path === '/applications' ||
-    path === '/applications/create' ||
-    /^\/applications\/[0-9]+$/.test(path)
+  path === '/dashboard' ||
+  path === '/otp-logs' ||
+  path === '/applications' ||
+  path === '/applications/create' ||
+  /^\/applications\/[0-9]+$/.test(path)
 
   window.location.replace(isPortalPage ? next : '/dashboard')
 }

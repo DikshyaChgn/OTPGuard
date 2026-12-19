@@ -9,6 +9,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Controllers\OtpLogController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -84,3 +85,6 @@ Route::prefix('admin')
             return response()->json(['message' => 'Admin access granted']);
         });
     });
+    
+Route::get('/otp-logs', [OtpLogController::class, 'index'])
+    ->middleware(['auth', 'verified']);
