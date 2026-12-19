@@ -25,6 +25,7 @@ class OtpController extends Controller
             'id' => $challengeId,
             'application_id' => $request->attributes->get('application_id'),
             'recipient' => $validated['recipient'],
+            'delivery_status' => 'pending',
             'code_hash' => hash_hmac('sha256', $challengeId.':'.$code, config('app.key')),
             'expires_at' => $expiresAt,
             'created_at' => $createdAt,

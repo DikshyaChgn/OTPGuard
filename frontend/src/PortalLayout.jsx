@@ -92,8 +92,25 @@ export default function PortalLayout({ currentPage, children, admin = false }) {
               <h2>{title}</h2>
               <ul>
                 {items.map((item) => (
-                  <li key={item}><span className="otp-dashboard-nav-placeholder" role="link" aria-disabled="true">{item}</span></li>
-                ))}
+  <li key={item}>
+    {item === 'OTP Logs' ? (
+      <a
+        href="/otp-logs"
+        aria-current={currentPage === 'otp-logs' ? 'page' : undefined}
+      >
+        OTP Logs
+      </a>
+    ) : (
+      <span
+        className="otp-dashboard-nav-placeholder"
+        role="link"
+        aria-disabled="true"
+      >
+        {item}
+      </span>
+    )}
+  </li>
+))}
               </ul>
             </div>
           ))}
