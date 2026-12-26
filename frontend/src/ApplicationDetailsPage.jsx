@@ -1,9 +1,103 @@
 import { redirectToLogin } from './redirectToLogin.js'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import PortalLayout from './PortalLayout.jsx'
 import ApplicationKeys from './ApplicationKeys.jsx'
 
+import './ApplicationManagement.css'
+
+function ApplicationSettings({ app, onChange }) {
+  const [editing, setEditing] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const dialog = useRef(null)
+  const active = app.status === 'active'
+
+  async function save(changes) {
+    if (saving) return
+    setSaving(true)
+    setError('')
+    try {
+      const csrf = await fetch('/auth/csrf-token', { headers: { Accept: 'application/json' } })
+      if (!csrf.ok) throw new Error()
+      const { token } = await csrf.json()
+      const response = await fetch(`/auth/applications/${app.id}`, {
+        method: 'PATCH',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token },
+        body: JSON.stringify(changes),
+      })
+      if (response.status === 401) return redirectToLogin()
+      const data = await response.json()
+      if (!response.ok) {
+        setError(data.message || 'Could not save application settings.')
+        return
+      }
+      onChange(data)
+      setEditing(false)
+    } catch {
+      setError('Could not save application settings. Refresh and try again.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  function submit(event) {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    save({ name: form.get('name').trim(), description: form.get('description').trim() })
+  }
+
+  return (
+    <section className="otp-dashboard-panel otp-settings mt-4" aria-labelledby="settings-title">
+      <h2 id="settings-title">Application settings</h2>
+      <dl className="grid gap-4 sm:grid-cols-3">
+        <div><dt>Application name</dt><dd>{app.name}</dd></div>
+        <div><dt>Environment</dt><dd className="capitalize">{app.environment}</dd></div>
+        <div><dt>Status</dt><dd aria-live="polite">{active ? 'Active' : 'Disabled'}</dd></div>
+      </dl>
+      {!active && <p>API requests are blocked until you enable this application.</p>}
+      {editing ? (
+        <form className="grid gap-4" onSubmit={submit}>
+          <label>Application name
+            <input name="name" defaultValue={app.name} required maxLength={255} />
+          </label>
+          <label>Description (optional)
+            <textarea name="description" defaultValue={app.description ?? ''} maxLength={1000} rows={3} />
+          </label>
+          <div className="flex flex-wrap gap-2">
+            <button disabled={saving}>Save changes</button>
+            <button type="button" disabled={saving} onClick={() => { setEditing(false); setError('') }}>Cancel</button>
+          </div>
+        </form>
+      ) : (
+        <>
+          {app.description && <p>{app.description}</p>}
+          <div className="flex flex-wrap gap-2">
+            <button disabled={saving} onClick={() => { setError(''); setEditing(true) }}>Edit application</button>
+            <button disabled={saving} className={active ? 'danger' : 'enable'}
+              onClick={() => active ? dialog.current.showModal() : save({ status: 'active' })}>
+              {active ? 'Disable application' : 'Enable application'}
+            </button>
+          </div>
+        </>
+      )}
+      {error && <p role="alert">{error}</p>}
+      <dialog ref={dialog} aria-labelledby="disable-title" aria-describedby="disable-description">
+        <h2 id="disable-title">Disable application?</h2>
+        <p id="disable-description">All API requests using keys for {app.name} will be blocked. Existing keys and logs will be preserved.</p>
+        <div className="flex flex-wrap justify-end gap-2">
+          <button onClick={() => dialog.current.close()}>Cancel</button>
+          <button className="danger" onClick={() => { dialog.current.close(); save({ status: 'inactive' }) }}>
+            Disable application
+          </button>
+        </div>
+      </dialog>
+    </section>
+  )
+}
+
 export default function ApplicationDetailsPage({ id }) {
+  const [tab, setTab] = useState('keys')
+  const [keys, setKeys] = useState(null)
   const [application, setApplication] = useState(null)
   const [error, setError] = useState('')
 
@@ -43,18 +137,43 @@ export default function ApplicationDetailsPage({ id }) {
       {error && <p role="alert">{error}</p>}
       {!application && !error && <p role="status">Loading application…</p>}
       {application && (
-        <dl className="otp-dashboard-metrics">
-          <div>
-            <dt>Application ID</dt>
-            <dd><code>{application.id}</code></dd>
+        <>
+          <div className="otp-manage-tabs" role="tablist" aria-label="Manage application">
+            {['keys', 'settings'].map(item => (
+              <button key={item} id={item + '-tab'} role="tab" type="button"
+                aria-selected={tab === item} aria-controls={item + '-panel'}
+                tabIndex={tab === item ? 0 : -1}
+                onClick={() => setTab(item)}
+                onKeyDown={event => {
+                  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+                  event.preventDefault()
+                  const next = event.key === 'Home' ? 'keys' : event.key === 'End' ? 'settings'
+                    : item === 'keys' ? 'settings' : 'keys'
+                  setTab(next)
+                  document.getElementById(next + '-tab').focus()
+                }}>
+                {item === 'keys' ? <>API keys <span>{keys?.length ?? '–'}</span></> : 'Settings'}
+              </button>
+            ))}
           </div>
-          <div>
-            <dt>Created</dt>
-            <dd><time dateTime={application.created_at}>{new Date(application.created_at).toLocaleDateString()}</time></dd>
+          <div role="tabpanel" id="keys-panel" aria-labelledby="keys-tab" hidden={tab !== 'keys'}>
+            <ApplicationKeys key={id} applicationId={id} keys={keys} setKeys={setKeys} />
           </div>
-        </dl>
+          <div role="tabpanel" id="settings-panel" aria-labelledby="settings-tab" hidden={tab !== 'settings'}>
+            <dl className="otp-dashboard-metrics">
+              <div>
+                <dt>Application ID</dt>
+                <dd><code>{application.id}</code></dd>
+              </div>
+              <div>
+                <dt>Created</dt>
+                <dd><time dateTime={application.created_at}>{new Date(application.created_at).toLocaleDateString()}</time></dd>
+              </div>
+            </dl>
+            <ApplicationSettings app={application} onChange={setApplication} />
+          </div>
+        </>
       )}
-      {application && <ApplicationKeys key={id} applicationId={id} />}
     </PortalLayout>
   )
 }

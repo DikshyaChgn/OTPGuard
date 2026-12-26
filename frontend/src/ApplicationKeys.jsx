@@ -1,9 +1,8 @@
 import { redirectToLogin } from './redirectToLogin.js'
 import { useEffect, useState } from 'react'
 
-export default function ApplicationKeys({ applicationId }) {
+export default function ApplicationKeys({ applicationId, keys, setKeys }) {
   const endpoint = `/auth/applications/${applicationId}/keys`
-  const [keys, setKeys] = useState(null)
   const [error, setError] = useState('')
   const [creating, setCreating] = useState(false)
   const [revoking, setRevoking] = useState(null)
@@ -25,7 +24,7 @@ export default function ApplicationKeys({ applicationId }) {
     }
     loadKeys()
     return () => controller.abort()
-  }, [endpoint])
+  }, [endpoint, setKeys])
 
   async function createKey(event) {
     event.preventDefault()
@@ -67,7 +66,9 @@ export default function ApplicationKeys({ applicationId }) {
 
   async function revokeKey(id, name) {
     if (revoking !== null || creating || secret) return
-    if (!window.confirm(`Permanently revoke ${name || 'this API key'}?`)) return
+   if (!window.confirm(
+  `Are you sure you want to revoke ${name || 'this API key'}? This action cannot be undone.`
+)) return
 
     setRevoking(id)
     setError('')
@@ -85,7 +86,13 @@ export default function ApplicationKeys({ applicationId }) {
         return
       }
       if (!response.ok) throw new Error()
-      setKeys((previous) => previous.filter((key) => key.id !== id))
+      setKeys(previous =>
+  previous.map(key =>
+    key.id === id
+      ? { ...key, revoked_at: new Date().toISOString() }
+      : key
+  )
+)
     } catch {
       setError('Could not revoke the API key. Refresh the page and try again.')
     } finally {
@@ -118,18 +125,41 @@ export default function ApplicationKeys({ applicationId }) {
           )}
           {keys.length === 0 ? <p className="mt-4">No API keys yet.</p> : (
             <ul>
-              {keys.map(({ id, name, prefix }) => (
-                <li key={id} className="flex flex-wrap items-center justify-between gap-2">
-                  <span>{name || 'Unnamed key'} <code>{prefix}…</code></span>
-                  <button
-                    type="button"
-                    disabled={revoking !== null || creating || Boolean(secret)}
-                    onClick={() => revokeKey(id, name)}
-                  >
-                    {revoking === id ? 'Revoking…' : 'Revoke'}
-                  </button>
-                </li>
-              ))}
+              {keys.map(({ id, name, prefix, revoked_at }) => (
+  <li
+    key={id}
+    className={`otp-api-key-row ${revoked_at ? 'revoked' : ''}`}
+  >
+    <div>
+      <span>{name || 'Unnamed key'}</span>
+
+      <span
+        className={`otp-api-key-status ${
+          revoked_at ? 'revoked' : 'active'
+        }`}
+      >
+        {revoked_at ? 'Revoked' : 'Active'}
+      </span>
+
+      <div className="otp-api-key-meta">
+        <code>{prefix}…</code>
+      </div>
+    </div>
+
+    {revoked_at ? (
+      <span>—</span>
+    ) : (
+      <button
+        type="button"
+        className="otp-api-key-revoke"
+        disabled={revoking !== null || creating || Boolean(secret)}
+        onClick={() => revokeKey(id, name)}
+      >
+        {revoking === id ? 'Revoking…' : 'Revoke'}
+      </button>
+    )}
+  </li>
+))}
             </ul>
           )}
         </>
