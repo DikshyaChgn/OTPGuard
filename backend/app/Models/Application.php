@@ -8,7 +8,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Application extends Model
 {
     //
-    protected $fillable = ['name'];
+   protected $fillable = [
+    'name',
+    'description',
+    'status',
+    'environment',
+];
+
+    protected function casts(): array
+    {
+        return ['last_used_at' => 'datetime'];
+    }
 
     public function user(): BelongsTo
     {

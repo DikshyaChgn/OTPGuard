@@ -13,19 +13,66 @@ class AuthenticateApplicationKey
     {
         $secret = $request->bearerToken();
 
-        if (!is_string($secret) || !preg_match('/\Aotpg_[a-f0-9]{64}\z/', $secret)) {
-            return response()->json(['message' => 'Invalid API key.'], 401);
+        // Validate API key format
+        if (!is_string($secret) ||
+            !preg_match('/\Aotpg_[a-f0-9]{64}\z/', $secret)) {
+            return response()->json([
+                'message' => 'Invalid API key.',
+            ], 401);
         }
 
-        $applicationId = DB::table('application_api_keys')
-            ->where('secret_hash', hash('sha256', $secret))
-            ->value('application_id');
+        // Match the full credential before reporting its status
+        $key = DB::table('application_api_keys')
+            ->join(
+                'applications',
+                'application_api_keys.application_id',
+                '=',
+                'applications.id'
+            )
+            ->where('application_api_keys.secret_hash', hash('sha256', $secret))
+            ->select(
+                'application_api_keys.revoked_at',
+                'applications.status',
+                'application_api_keys.id as key_id',
+                'application_api_keys.application_id'
+            )
+            ->first();
 
-        if ($applicationId === null) {
-            return response()->json(['message' => 'Invalid API key.'], 401);
+        if ($key === null) {
+            return response()->json([
+                'message' => 'Invalid API key.',
+            ], 401);
         }
 
-        $request->attributes->set('application_id', $applicationId);
+        if ($key->revoked_at !== null) {
+            return response()->json(['message' => 'API key has been revoked.'], 401);
+        }
+
+        if ($key->status !== 'active') {
+            return response()->json([
+                'message' => 'Application is disabled. Enable it to resume API access.',
+            ], 403);
+        }
+
+        $now = now();
+
+        // Update API key last-used timestamp
+        DB::table('application_api_keys')
+            ->where('id', $key->key_id)
+            ->update([
+                'last_used_at' => $now,
+            ]);
+
+        // Update application last-used timestamp
+        DB::table('applications')
+            ->where('id', $key->application_id)
+            ->update([
+                'last_used_at' => $now,
+            ]);
+
+        // Pass the authenticated IDs to the controller
+        $request->attributes->set('application_id', $key->application_id);
+        $request->attributes->set('api_key_id', $key->key_id);
 
         return $next($request);
     }

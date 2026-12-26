@@ -23,7 +23,10 @@ class StoreApplicationRequest extends FormRequest
     public function rules(): array
     {
         return [
-        'name' => ['required', 'string', 'max:255'],
-    ];
+    'name' => ['required', 'string', 'max:255'],
+    'environment' => ['sometimes', 'required', 'in:sandbox,production'],
+    'status' => ['sometimes', 'required', 'in:active,inactive'],
+    'description' => ['nullable', 'string', 'max:1000'],
+];
     }
 }
