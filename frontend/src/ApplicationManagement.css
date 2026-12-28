@@ -379,3 +379,931 @@
   background: color-mix(in srgb, currentColor 12%, transparent);
   font: 600 11px/19px monospace;
 }
+
+/* ==================================
+   APPLICATION DETAILS PAGE
+================================== */
+
+.otp-manage-page {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.otp-manage-page [hidden] {
+  display: none !important;
+}
+
+/* Back link */
+
+.otp-manage-page .otp-manage-back {
+  justify-self: start;
+  font-size: 14px;
+  font-weight: 550;
+  text-decoration: none;
+}
+
+.otp-manage-page .otp-manage-back:hover {
+  color: var(--dashboard-text);
+}
+
+/* Application heading */
+
+.otp-manage-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.otp-manage-heading > div:first-child {
+  min-width: 0;
+  flex: 1;
+}
+
+.otp-dashboard .otp-manage-heading h1 {
+  font-size: clamp(28px, 3.7vw, 40px);
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+.otp-manage-heading p {
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+
+/* Environment and status badges */
+
+.otp-manage-badges,
+.otp-key-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.otp-manage-environment,
+.otp-manage-status {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 0;
+  padding: 2px 6px;
+  border: 1px solid #4b5273;
+  background: #222940;
+  color: #c7c9ff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-transform: capitalize;
+}
+
+.otp-manage-status.is-active {
+  background: #123a32;
+  color: #8debc5;
+  border-color: #2d6959;
+}
+
+.otp-manage-status.is-inactive {
+  color: #c9cbd4;
+  background: #303645;
+  border-color: #50586a;
+}
+
+/* Application summary */
+
+.otp-manage-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  background: var(--dashboard-surface);
+  border: 1px solid var(--dashboard-border);
+  border-radius: 14px;
+}
+
+.otp-manage-summary > div {
+  min-width: 0;
+  padding: 16px 20px;
+}
+
+.otp-manage-summary > div + div {
+  border-left: 1px solid var(--dashboard-border);
+}
+
+.otp-manage-summary dt,
+.otp-key-dates dt {
+  font-size: 12px;
+  color: var(--dashboard-muted);
+}
+
+.otp-manage-summary dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 0;
+  font-size: 16px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+/* Copy button */
+
+.otp-manage-page .otp-manage-copy {
+  cursor: pointer;
+  padding: 5px 9px;
+  border: 1px solid var(--dashboard-border);
+  border-radius: 6px;
+  background: var(--dashboard-navy);
+  color: var(--dashboard-text);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.otp-manage-page .otp-manage-copy:hover {
+  border-color: #86a9c7;
+}
+
+/* API keys and settings tabs */
+
+.otp-manage-page .otp-manage-tabs {
+  display: flex;
+  justify-self: stretch;
+  margin: 0;
+  padding: 0;
+  gap: 22px;
+  border: 0;
+  border-bottom: 1px solid var(--dashboard-border);
+}
+
+.otp-manage-page .otp-manage-tabs button {
+  padding: 10px 1px 12px;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 14px;
+}
+
+.otp-manage-page
+.otp-manage-tabs button[aria-selected="true"] {
+  color: #a9dcff;
+  background: transparent;
+  border-bottom-color: #87c9f5;
+}
+
+.otp-manage-page .otp-manage-tabs span {
+  border-radius: 5px;
+}
+
+/* API key management layout */
+
+.otp-key-workspace {
+  display: grid;
+  gap: 18px;
+}
+
+.otp-key-create,
+.otp-key-list-panel {
+  min-width: 0;
+  border: 1px solid var(--dashboard-border);
+  background: var(--dashboard-surface);
+  border-radius: 14px;
+}
+
+/* Create API key section */
+
+.otp-key-create {
+  padding: 20px;
+}
+
+.otp-key-create-heading h2,
+.otp-key-list-heading h2 {
+  font-size: 19px;
+}
+
+.otp-dashboard .otp-key-create-heading p,
+.otp-dashboard .otp-key-list-heading p {
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+.otp-key-create-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.otp-key-create-form label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.otp-key-create-form label span {
+  color: var(--dashboard-muted);
+  font-weight: 400;
+}
+
+.otp-key-create-form input,
+.otp-key-secret-value input {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid #526073;
+  border-radius: 8px;
+  background: var(--dashboard-navy);
+  color: var(--dashboard-text);
+}
+
+.otp-key-create-form input:focus,
+.otp-key-secret-value input:focus {
+  outline: 2px solid #87c9f5;
+  outline-offset: 1px;
+}
+
+/* Create and save buttons */
+
+.otp-key-primary,
+.otp-key-saved {
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 13px;
+  line-height: 1.4;
+  background: #f8fafc;
+  color: #121826;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.otp-key-primary {
+  height: 38px;
+  padding: 6px 12px;
+  border-radius: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.otp-key-primary:hover,
+.otp-key-saved:hover {
+  background: #e5e7eb;
+}
+
+.otp-key-primary:active,
+.otp-key-saved:active {
+  background: #cbd5e1;
+}
+
+.otp-key-workspace button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* One-time API key display */
+
+.otp-key-secret {
+  margin-top: 16px;
+  padding: 16px;
+  background: #302b22;
+  color: #ffe3a1;
+  border: 1px solid #75603d;
+  border-radius: 10px;
+}
+
+.otp-dashboard .otp-key-secret p {
+  color: #e4cca0;
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+.otp-key-secret-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.otp-key-secret-value input {
+  font: 13px var(--mono);
+}
+
+.otp-key-saved {
+  background: #ffdf97;
+  font-size: 13px;
+}
+
+/* API key list heading */
+
+.otp-key-list-heading {
+  padding: 18px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.otp-key-list-note {
+  font-size: 12px;
+  color: var(--dashboard-muted);
+}
+
+/* API key rows */
+
+.otp-key-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.otp-key-item {
+  display: grid;
+  grid-template-columns:
+    minmax(145px, 1fr)
+    minmax(170px, 1.15fr)
+    auto;
+  align-items: center;
+  gap: 16px;
+  border-top: 1px solid var(--dashboard-border);
+  padding: 16px 20px;
+}
+
+.otp-key-identity,
+.otp-key-dates {
+  min-width: 0;
+}
+
+.otp-key-name strong {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
+.otp-key-name .otp-api-key-status {
+  margin-left: 0;
+  padding: 2px 6px;
+  font-size: 11px;
+  line-height: 1.2;
+  border-radius: 4px;
+}
+
+.otp-key-identity code {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--dashboard-muted);
+  background: transparent;
+  overflow-wrap: anywhere;
+}
+
+/* API key dates */
+
+.otp-key-dates {
+  display: flex;
+  gap: 10px 22px;
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+.otp-key-dates dd {
+  margin: 3px 0 0;
+  color: var(--dashboard-text);
+  font-size: 12px;
+}
+
+/* Revoke button */
+
+.otp-key-row-action {
+  text-align: right;
+  min-width: 70px;
+}
+
+.otp-key-danger {
+  padding: 2px 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #fca5a5;
+  font-size: 13px;
+  font-weight: 400;
+  border-radius: 0;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.otp-key-danger:hover {
+  background: rgba(239, 68, 68, 0.08);
+  border-color: #85434b;
+  color: #fecaca;
+  text-decoration: none;
+}
+
+.otp-key-danger:active {
+  background: rgba(239, 68, 68, 0.16);
+}
+
+/* Revoked API keys */
+
+.otp-key-item.is-revoked {
+  background: color-mix(
+    in srgb,
+    var(--dashboard-navy) 40%,
+    transparent
+  );
+}
+
+.otp-key-item.is-revoked .otp-key-identity,
+.otp-key-item.is-revoked .otp-key-dates,
+.otp-key-item.is-revoked .otp-key-row-action {
+  opacity: 0.72;
+}
+
+/* Notes and error messages */
+
+.otp-dashboard .otp-key-security-note {
+  margin-top: 16px;
+  font-size: 12px;
+  font-weight: 400;
+  text-align: center;
+  color: #94a0b3;
+}
+
+.otp-dashboard .otp-key-empty {
+  margin: 0;
+  padding: 24px 20px;
+  border-top: 1px solid var(--dashboard-border);
+}
+
+.otp-dashboard .otp-manage-error {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #70434e;
+  border-radius: 8px;
+  color: #ffb6c1;
+}
+
+.otp-manage-page button:focus-visible,
+.otp-manage-back:focus-visible {
+  outline: 2px solid #87c9f5;
+  outline-offset: 3px;
+}
+
+/* Responsive design */
+
+@media (max-width: 950px) {
+  .otp-key-item {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .otp-key-dates {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .otp-key-row-action {
+    grid-row: 1;
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 600px) {
+  .otp-manage-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .otp-manage-summary > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--dashboard-border);
+  }
+
+  .otp-key-create-form {
+    grid-template-columns: 1fr;
+  }
+
+  .otp-key-secret-value {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .otp-key-item,
+  .otp-key-create,
+  .otp-key-list-heading {
+    padding: 14px;
+  }
+}
+
+/* Combine API key sections */
+
+.otp-key-workspace {
+  gap: 0;
+}
+
+/* Top section */
+
+.otp-key-workspace .otp-key-create {
+  padding: 0;
+  border-radius: 14px 14px 0 0;
+}
+
+/* Separate heading from form */
+
+.otp-key-workspace .otp-key-create-heading {
+  padding: 20px;
+  border-bottom: 1px solid var(--dashboard-border);
+}
+
+/* Key creation form */
+
+.otp-key-workspace .otp-key-create-form {
+  margin: 0;
+  padding: 20px;
+}
+
+/* Newly generated key */
+
+.otp-key-workspace .otp-key-secret {
+  margin: 20px;
+}
+
+/* Connect API key list to creation section */
+
+.otp-key-workspace .otp-key-list-panel {
+  border-top: 0;
+  border-radius: 0 0 14px 14px;
+}
+
+/* Keep security note separate */
+
+.otp-dashboard .otp-key-security-note {
+  margin-top: 16px;
+}
+
+.otp-key-create-form input {
+  height: 38px;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  border-radius: 0;
+  box-sizing: border-box;
+}
+
+.otp-key-create-form input:focus {
+  border-color: #f8fafc;
+  outline: 2px solid #f8fafc;
+  outline-offset: -2px;
+}
+
+/* Subtle borders throughout the Manage page */
+
+.otp-manage-page .otp-manage-summary,
+.otp-manage-page .otp-manage-summary > div + div,
+.otp-manage-page .otp-manage-tabs,
+.otp-manage-page .otp-key-create,
+.otp-manage-page .otp-key-create-heading,
+.otp-manage-page .otp-key-list-panel,
+.otp-manage-page .otp-key-item {
+  border-color: #252c39;
+}
+
+/* Remove double divider */
+
+.otp-key-list .otp-key-item:first-child {
+  border-top: none;
+}
+
+/* Separate application summary cards */
+
+.otp-manage-page .otp-manage-summary {
+  gap: 14px;
+  background: transparent;
+  border: none;
+}
+
+.otp-manage-page .otp-manage-summary > div {
+  background: var(--dashboard-surface);
+  border: 1px solid #252c39;
+  border-radius: 12px;
+  padding: 16px 20px;
+}
+
+/* Compact heading section */
+
+.otp-key-workspace .otp-key-create-heading {
+  padding: 14px 20px;
+}
+
+.otp-dashboard .otp-key-create-heading p {
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+/* Compact creation form */
+
+.otp-key-workspace .otp-key-create-form {
+  padding: 14px 20px;
+  gap: 10px;
+}
+
+.otp-key-create-form label {
+  gap: 4px;
+  line-height: 1.4;
+}
+
+/* Compact API key rows */
+
+.otp-key-item {
+  padding: 12px 20px;
+  line-height: 1.4;
+}
+
+.otp-key-identity code {
+  margin-top: 4px;
+  padding: 0;
+}
+
+.otp-key-dates dd {
+  margin-top: 4px;
+}
+
+.otp-dashboard .otp-key-count {
+  color: #94a0b3;
+  font-size: 12px;
+  font-weight: 400;
+  margin-top: 4px;
+}
+
+.otp-manage-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.otp-dashboard .otp-manage-breadcrumb a {
+  color: #94a0b3;
+  text-decoration: none;
+}
+
+.otp-manage-breadcrumb a:hover {
+  color: #f8fafc;
+}
+
+.otp-manage-breadcrumb span {
+  color: #536174;
+}
+
+.otp-manage-breadcrumb span[aria-current="page"] {
+  color: #d1d5db;
+}
+
+.otp-dashboard-content:has(.otp-manage-page) {
+  padding-top: 24px;
+}
+
+/* Balanced typography for Manage Application page */
+
+/* Main application heading */
+.otp-dashboard .otp-manage-heading h1 {
+  font-weight: 500;
+}
+
+/* Section headings */
+.otp-dashboard .otp-manage-page h2 {
+  font-weight: 500;
+}
+
+/* Application summary values */
+.otp-manage-summary dd,
+.otp-manage-summary code {
+  font-weight: 400;
+}
+
+/* API key names */
+.otp-key-name strong {
+  font-weight: 500;
+}
+
+/* Form labels */
+.otp-key-create-form label,
+.otp-settings label {
+  font-weight: 500;
+}
+
+/* Navigation tabs */
+.otp-manage-page .otp-manage-tabs button,
+.otp-manage-page .otp-manage-tabs span {
+  font-weight: 500;
+}
+
+/* Status and environment badges */
+.otp-manage-status,
+.otp-manage-environment,
+.otp-api-key-status {
+  font-weight: 400;
+}
+
+/* Buttons */
+.otp-key-primary,
+.otp-key-saved,
+.otp-key-danger {
+  font-weight: 500;
+}
+
+.otp-key-create-form label {
+  gap: 8px;
+  font-weight: 500;
+}
+
+.otp-key-create-form label span {
+  color: #94a0b3;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+#root .otp-key-create-form input:focus,
+#root .otp-key-create-form input:focus-visible {
+  border: 1px solid #f8fafc;
+  outline: none;
+  box-shadow: none;
+}
+
+/* Unselected tabs */
+.otp-manage-page .otp-manage-tabs button {
+  color: #94a0b3;
+  font-weight: 500;
+}
+
+/* Selected tab */
+.otp-manage-page .otp-manage-tabs button[aria-selected="true"] {
+  color: #f8fafc;
+  border-bottom-color: #f8fafc;
+  background: transparent;
+}
+
+/* Hover effect */
+.otp-manage-page .otp-manage-tabs button:hover {
+  color: #e5e7eb;
+}
+
+.otp-key-secret-value {
+  position: relative;
+  display: block;
+}
+
+.otp-key-secret-value input {
+  width: 100%;
+  height: 38px;
+  padding: 6px 44px 6px 10px;
+  border-radius: 0;
+  box-sizing: border-box;
+}
+
+.otp-manage-page .otp-key-secret-value .otp-manage-copy {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  color: #a9b5c7;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 0;
+}
+
+.otp-manage-page .otp-key-secret-value .otp-manage-copy:hover {
+  background: #354255;
+  color: #ffffff;
+}
+
+/* Newly generated API key notification */
+
+.otp-key-workspace .otp-key-secret {
+  background: #202b3b;
+  border: 1px solid #364255;
+  border-radius: 4px;
+  padding: 14px;
+  color: #d5e4f5;
+  font-size: 13px;
+}
+
+.otp-key-secret strong {
+  font-weight: 500;
+}
+
+.otp-dashboard .otp-key-secret p {
+  color: #a9b5c7;
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+/* API key input and embedded copy icon */
+
+.otp-key-secret-value {
+  position: relative;
+  display: block;
+  margin: 10px 0 12px;
+}
+
+.otp-key-secret-value input {
+  height: 38px;
+  padding: 6px 44px 6px 10px;
+  border-radius: 0;
+  font-size: 12px;
+  box-sizing: border-box;
+}
+
+/* Compact copy icon */
+
+.otp-manage-page .otp-key-secret-value .otp-manage-copy {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  color: #a9b5c7;
+  font-size: 19px;
+}
+
+.otp-manage-page .otp-key-secret-value .otp-manage-copy:hover {
+  background: #354255;
+  color: #ffffff;
+}
+
+/* Small centred Done button */
+
+.otp-key-secret .otp-key-saved {
+  display: block;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 5px 20px;
+  border: 1px solid #455369;
+  border-radius: 0;
+  background: transparent;
+  color: #d1d5db;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.otp-key-secret .otp-key-saved:hover {
+  background: #354255;
+  color: #ffffff;
+}
+
+.otp-key-workspace .otp-key-secret {
+  background: #1b2433;
+  border-color: #354155;
+}
+
+.otp-key-secret strong {
+  color: #d4bd89;
+  font-weight: 500;
+}
+
+.otp-dashboard .otp-key-secret p {
+  color: #94a0b3;
+}
+
+#root .otp-key-secret-value input {
+  background: #121a29;
+  border-color: #526073;
+  color: #e5e7eb;
+}
+
+.otp-key-secret .otp-key-saved {
+  background: #f8fafc;
+  border-color: #f8fafc;
+  color: #121826;
+}
+
+.otp-key-secret .otp-key-saved:hover {
+  background: #e5e7eb;
+  color: #121826;
+  border-color: #e5e7eb;
+}
+
+.otp-key-secret .otp-key-saved:active {
+  background: #cbd5e1;
+  color: #121826;
+  border-color: #cbd5e1;
+}
