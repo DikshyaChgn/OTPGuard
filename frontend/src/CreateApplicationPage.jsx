@@ -92,16 +92,45 @@ const description = String(
 
   return (
     <PortalLayout currentPage="applications">
-      <header className="otp-dashboard-intro">
-        <div>
-          <h1>Create application</h1>
-          <p>Give your application a name to identify it in OTPGuard.</p>
-        </div>
-      </header>
+      <nav className="otp-manage-breadcrumb" aria-label="Breadcrumb">
+  <a href="/dashboard">Dashboard</a>
+  <span aria-hidden="true">/</span>
+  <a href="/applications">Applications</a>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">Create application</span>
+</nav>
 
-      <form className="otp-dashboard-panel mt-4 grid max-w-2xl gap-5" onSubmit={createApplication}>
+<header className="otp-create-heading">
+  <div>
+    <h1>Create application</h1>
+    <p>Set up your OTP and SMS integration.</p>
+  </div>
+
+  <div className="otp-create-actions">
+    <a href="/applications">Cancel</a>
+
+    <button
+      type="submit"
+      form="create-application-form"
+      disabled={creating}
+    >
+      {creating ? 'Creating…' : 'Create application'}
+    </button>
+  </div>
+</header>
+
+      <form
+  id="create-application-form"
+  className="otp-create-form"
+  onSubmit={createApplication}
+>
+  <div className="otp-create-section-heading">
+    <h2>Basic information</h2>
+  </div>
         <label className="grid gap-2">
-  Application name
+  <span>
+    Application name <span className="otp-required">*</span>
+  </span>
   <input
     className="rounded border px-3 py-2"
     name="name"
@@ -112,7 +141,7 @@ const description = String(
 </label>
 
 <label className="grid gap-2">
-  Description (optional)
+  Description
   <textarea
     className="rounded border px-3 py-2"
     name="description"
@@ -128,13 +157,26 @@ const description = String(
           options={[['active', 'Active'], ['inactive', 'Disabled']]}
           hint="Disabled applications block API requests with any of their keys." />
         {createError && <p role="alert">{createError}</p>}
-        <div className="flex flex-wrap items-center gap-3">
-          <button className="otp-primary rounded px-4 py-2 no-underline" type="submit" disabled={creating}>
-            {creating ? 'Creating…' : 'Create application'}
-          </button>
-          <a className="otp-dashboard-action" href="/applications">Cancel</a>
-        </div>
+
       </form>
+
+      <footer className="otp-create-footer">
+  <span>
+   You can change any setting later from the app page.
+  </span>
+
+  <div className="otp-create-actions">
+    <a href="/applications">Cancel</a>
+
+    <button
+      type="submit"
+      form="create-application-form"
+      disabled={creating}
+    >
+      {creating ? 'Creating…' : 'Create application'}
+    </button>
+  </div>
+</footer>
     </PortalLayout>
   )
 }

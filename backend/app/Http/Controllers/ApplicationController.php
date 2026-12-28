@@ -57,11 +57,12 @@ class ApplicationController extends Controller
     {
         $application = $request->user()->applications()->findOrFail($id);
 
-        $validated = $request->validate([
-            'name' => ['sometimes', 'required', 'string', 'max:255'],
-            'description' => ['sometimes', 'nullable', 'string', 'max:1000'],
-            'status' => ['sometimes', 'required', 'in:active,inactive'],
-        ]);
+       $validated = $request->validate([
+    'name' => ['sometimes', 'required', 'string', 'max:255'],
+    'description' => ['sometimes', 'nullable', 'string', 'max:1000'],
+    'environment' => ['sometimes', 'required', 'in:sandbox,production'],
+    'status' => ['sometimes', 'required', 'in:active,inactive'],
+]);
 
         $application->update($validated);
 
