@@ -199,6 +199,14 @@ export default function ApplicationsPage() {
   return (
     <PortalLayout currentPage="applications">
       <div className="otp-overview otp-management-page">
+         
+         <nav className="otp-manage-breadcrumb" aria-label="Breadcrumb">
+          <a href="/dashboard">Dashboard</a>
+
+          <span aria-hidden="true">/</span>
+
+          <span aria-current="page">Applications</span>
+        </nav>
 
         <header className="otp-applications-header">
           <div>
@@ -331,7 +339,9 @@ export default function ApplicationsPage() {
                 <div className="otp-card-heading">
                   <div>
                     <h2>{application.name}</h2>
-                    <p className="otp-management-app-id">App ID: {application.id}</p>
+                        <p className="otp-management-app-id">
+                        App ID: <span>{application.id}</span>
+                      </p>
                     {application.description?.trim() && <p>{application.description}</p>}
                   </div>
                   <div className="otp-card-badges">

@@ -7,17 +7,18 @@ import { formatKeyDate } from './formatKeyDate.js'
 import './ApplicationManagement.css'
 
 function ApplicationSettings({ app, onChange }) {
-  const [editing, setEditing] = useState(false)
-  const [saving, setSaving] = useState(false)
+ const [saving, setSaving] = useState(false)
+const [saved, setSaved] = useState(false)
   const [error, setError] = useState('')
   const dialog = useRef(null)
-  const active = app.status === 'active'
+  const pendingChanges = useRef(null)
 
   async function save(changes) {
     if (saving) return
 
-    setSaving(true)
-    setError('')
+   setSaving(true)
+setSaved(false)
+setError('')
 
     try {
       const csrf = await fetch('/auth/csrf-token', {
@@ -46,14 +47,14 @@ function ApplicationSettings({ app, onChange }) {
       const data = await response.json()
 
       if (!response.ok) {
-        setError(data.message || 'Could not save application settings.')
+        setError(data.message || 'Could not save settings.')
         return
       }
 
-      onChange(data)
-      setEditing(false)
+     onChange(data)
+setSaved(true)
     } catch {
-      setError('Could not save application settings. Refresh and try again.')
+      setError('Could not save settings. Try again.')
     } finally {
       setSaving(false)
     }
@@ -64,145 +65,162 @@ function ApplicationSettings({ app, onChange }) {
 
     const form = new FormData(event.currentTarget)
 
-    save({
-      name: form.get('name').trim(),
-      description: form.get('description').trim(),
-    })
+    const changes = {
+  name: form.get('name').trim(),
+  description: form.get('description').trim(),
+  environment: form.get('environment'),
+  status: form.get('status'),
+}
+
+    if (!changes.name) {
+      setError('Enter an application name.')
+      return
+    }
+
+    if (app.status === 'active' && changes.status === 'inactive') {
+      pendingChanges.current = changes
+      dialog.current.showModal()
+      return
+    }
+
+    save(changes)
   }
 
   return (
-    <section
-      className="otp-dashboard-panel otp-settings mt-4"
-      aria-labelledby="settings-title"
-    >
-      <h2 id="settings-title">Application settings</h2>
+  <section>
 
-      <dl className="grid gap-4 sm:grid-cols-3">
-        <div>
-          <dt>Application name</dt>
-          <dd>{app.name}</dd>
+    <form
+      id="application-settings-form"
+      className="otp-create-form otp-settings-form"
+        onSubmit={submit}
+onChange={() => setSaved(false)}
+       key={JSON.stringify([
+  app.id,
+  app.name,
+  app.description,
+  app.environment,
+  app.status
+])}
+      >
+        <div className="otp-create-section-heading">
+          <h2>Basic information</h2>
         </div>
 
-        <div>
-          <dt>Environment</dt>
-          <dd className="capitalize">{app.environment}</dd>
-        </div>
+        <label>
+  <span>
+    Application name <span className="otp-required">*</span>
+  </span>
 
-        <div>
-          <dt>Status</dt>
-          <dd aria-live="polite">
-            {active ? 'Active' : 'Disabled'}
-          </dd>
-        </div>
-      </dl>
+  <input
+    name="name"
+    defaultValue={app.name}
+    maxLength={255}
+    required
+  />
+</label>
 
-      {!active && (
-        <p>
-          API requests are blocked until you enable this application.
-        </p>
-      )}
+<label>
+  Description
 
-      {editing ? (
-        <form className="grid gap-4" onSubmit={submit}>
-          <label>
-            Application name
-            <input
-              name="name"
-              defaultValue={app.name}
-              required
-              maxLength={255}
-            />
-          </label>
+  <textarea
+    name="description"
+    defaultValue={app.description ?? ''}
+    maxLength={1000}
+    rows={4}
+  />
+</label>
 
-          <label>
-            Description (optional)
-            <textarea
-              name="description"
-              defaultValue={app.description ?? ''}
-              maxLength={1000}
-              rows={3}
-            />
-          </label>
+<fieldset className="otp-choice">
+<legend>
+  Environment <span aria-hidden="true">*</span>
+</legend>
 
-          <div className="flex flex-wrap gap-2">
-            <button disabled={saving}>
-              Save changes
-            </button>
+  <div>
+    {['sandbox', 'production'].map(environment => (
+      <label key={environment}>
+        <input
+          type="radio"
+          name="environment"
+          value={environment}
+          defaultChecked={app.environment === environment}
+        />
+        <span className="capitalize">{environment}</span>
+      </label>
+    ))}
+  </div>
 
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => {
-                setEditing(false)
-                setError('')
-              }}
-            >
+</fieldset>
+
+<fieldset className="otp-choice">
+  <legend>
+    Status <span aria-hidden="true">*</span>
+  </legend>
+
+  <div>
+    {['active', 'inactive'].map(status => (
+      <label key={status}>
+        <input
+          type="radio"
+          name="status"
+          value={status}
+          defaultChecked={app.status === status}
+          required
+        />
+        <span>{status === 'active' ? 'Active' : 'Disabled'}</span>
+      </label>
+    ))}
+  </div>
+
+</fieldset>
+
+        {error && <p role="alert">{error}</p>}
+
+      </form>
+
+      <footer className="otp-create-footer">
+  <span>Changes apply after saving.</span>
+
+  <div className="otp-create-actions">
+  <span className="otp-settings-saved" role="status">
+    {saved && '✓ Saved'}
+  </span>
+
+  <button
+    type="submit"
+    form="application-settings-form"
+    disabled={saving}
+  >
+    {saving ? 'Saving...' : 'Save changes'}
+  </button>
+</div>
+</footer>
+
+      <div className="otp-settings">
+        <dialog ref={dialog}>
+          <h2>Disable application?</h2>
+
+          <p>
+            All API requests using this application's
+            keys will be blocked.
+          </p>
+
+          <div className="flex justify-end gap-2">
+            <button onClick={() => dialog.current.close()}>
               Cancel
             </button>
-          </div>
-        </form>
-      ) : (
-        <>
-          {app.description && <p>{app.description}</p>}
 
-          <div className="flex flex-wrap gap-2">
             <button
-              disabled={saving}
+              className="danger"
               onClick={() => {
-                setError('')
-                setEditing(true)
+                dialog.current.close()
+                save(pendingChanges.current)
               }}
             >
-              Edit application
-            </button>
-
-            <button
-              disabled={saving}
-              className={active ? 'danger' : 'enable'}
-              onClick={() =>
-                active
-                  ? dialog.current.showModal()
-                  : save({ status: 'active' })
-              }
-            >
-              {active ? 'Disable application' : 'Enable application'}
+              Disable application
             </button>
           </div>
-        </>
-      )}
-
-      {error && <p role="alert">{error}</p>}
-
-      <dialog
-        ref={dialog}
-        aria-labelledby="disable-title"
-        aria-describedby="disable-description"
-      >
-        <h2 id="disable-title">
-          Disable application?
-        </h2>
-
-        <p id="disable-description">
-          All API requests using keys for {app.name} will be blocked.
-          Existing keys and logs will be preserved.
-        </p>
-
-        <div className="flex flex-wrap justify-end gap-2">
-          <button onClick={() => dialog.current.close()}>
-            Cancel
-          </button>
-
-          <button
-            className="danger"
-            onClick={() => {
-              dialog.current.close()
-              save({ status: 'inactive' })
-            }}
-          >
-            Disable application
-          </button>
-        </div>
-      </dialog>
+        </dialog>
+      </div>
     </section>
   )
 }

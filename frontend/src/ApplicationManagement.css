@@ -1307,3 +1307,344 @@
   color: #121826;
   border-color: #cbd5e1;
 }
+
+.otp-management-page .otp-applications-header .otp-dashboard-action {
+  border-radius: 0;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* Muted secondary text on Applications page */
+
+.otp-management-page .otp-applications-header p,
+.otp-management-page .otp-management-summary dt,
+.otp-management-page .otp-management-app-id,
+.otp-management-page .otp-card-heading p,
+.otp-management-page .otp-management-card-stats dt,
+.otp-management-page .otp-management-card-stats time small {
+  color: #94a0b3;
+}
+
+/* Balanced typography for Applications page */
+
+/* Main heading */
+.otp-management-page .otp-applications-header h1 {
+  font-size: clamp(28px, 4vw, 36px);
+  font-weight: 500;
+}
+
+/* Page description */
+.otp-management-page .otp-applications-header p {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+/* Summary statistics */
+.otp-management-page .otp-management-summary dt {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.otp-management-page .otp-management-summary dd {
+  font-size: 24px;
+  font-weight: 500;
+}
+
+/* Find an application heading */
+.otp-management-page #find-application {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* Application name */
+.otp-management-page .otp-card-heading h2 {
+  font-size: 20px;
+  font-weight: 500;
+}
+
+/* Application description */
+.otp-management-page .otp-card-heading p {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+/* Application ID */
+.otp-management-page .otp-management-app-id {
+  font-size: 12px;
+}
+
+/* Status and environment badges */
+.otp-management-page .otp-card-badges span {
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: capitalize;
+  padding: 2px 6px;
+}
+
+/* Application card labels */
+.otp-management-page .otp-management-card-stats dt {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* API key counts */
+.otp-management-page
+.otp-management-card-stats > div:nth-child(-n+2) dd {
+  font-size: 22px;
+  font-weight: 500;
+}
+
+/* Dates */
+.otp-management-page .otp-management-card-stats dd {
+  font-weight: 400;
+  font-size: 13px;
+}
+
+/* Manage and Delete buttons */
+.otp-management-page .otp-management-actions > :is(a, button) {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.otp-management-page .otp-card-heading .otp-management-app-id {
+  font-size: 11px;
+  font-weight: 400;
+  color: #94a0b3;
+  line-height: 1.4;
+}
+.otp-management-app-id span {
+  color: #f8fafc;
+  font-weight: 400;
+}
+
+.otp-dashboard-content:has(.otp-management-page) {
+  padding-top: 24px;
+}
+
+.otp-overview.otp-management-page {
+  gap: 20px;
+}
+
+.otp-management-page .otp-applications-header h1 {
+  line-height: 1.12;
+}
+.otp-management-page .otp-application-cards {
+  margin-top: 0;
+}
+
+.otp-management-page section[aria-labelledby="find-application"] {
+  margin-top: 35px;
+  margin-bottom: 35px;
+}
+
+.otp-dashboard-content:has(.otp-create-heading) {
+  padding-top: 24px;
+}
+
+.otp-create-heading {
+  margin-top: 20px;
+  margin-bottom: 24px;
+}
+
+.otp-dashboard .otp-create-heading h1 {
+  font-size: 36px;
+  font-weight: 500;
+  line-height: 1.12;
+}
+
+.otp-dashboard .otp-create-heading p {
+  font-size: 14px;
+  font-weight: 400;
+  color: #94a0b3;
+  margin-top: 10px;
+}
+
+.otp-create-form {
+  display: grid;
+  gap: 20px;
+  width: 100%;
+  max-width: 650px;
+  padding: 24px;
+  background: var(--dashboard-surface);
+  border: 1px solid var(--dashboard-border);
+  border-radius: 0;
+}
+
+.otp-create-section-heading {
+  border-bottom: 1px solid var(--dashboard-border);
+  padding-bottom: 16px;
+}
+
+.otp-dashboard .otp-create-section-heading h2 {
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.otp-create-form > label {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+#root .otp-create-form input:not([type="radio"]),
+#root .otp-create-form textarea {
+  background: var(--dashboard-navy);
+  border: 1px solid #526073;
+  border-radius: 0;
+  font-size: 14px;
+}
+
+.otp-settings-form > label {
+  display: grid;
+  gap: 8px;
+}
+
+.otp-settings-form input,
+.otp-settings-form textarea {
+  padding: 10px 12px;
+}
+
+.otp-settings-form input[readonly] {
+  color: #94a0b3;
+  cursor: default;
+}
+
+.otp-settings-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.otp-settings-actions button {
+  padding: 10px 16px;
+  border-radius: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.otp-create-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.otp-create-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.otp-create-actions > :is(a, button) {
+  padding: 6px 12px;
+  border: 1px solid #526073;
+  border-radius: 0;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.otp-create-actions a {
+  color: #f8fafc;
+  background: transparent;
+  border: 1px solid #354155;
+}
+
+.otp-create-actions a:hover {
+  background: #192334;
+  border-color: #cbd5e1;
+}
+
+.otp-create-actions button {
+  background: #f8fafc;
+  color: #121a29;
+  border-color: #f8fafc;
+}
+
+.otp-create-actions button:hover {
+  background: #e2e8f0;
+}
+
+.otp-create-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Sticky bottom action bar */
+.otp-create-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 16px 20px;
+  background: var(--dashboard-surface);
+  border: 1px solid var(--dashboard-border);
+}
+
+.otp-create-footer > span {
+  font-size: 13px;
+  color: #94a0b3;
+}
+
+#root .otp-create-form input:not([type="radio"]):focus,
+#root .otp-create-form textarea:focus {
+  border: 1px solid #f8fafc;
+  outline: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+/* Darker outer card border */
+.otp-create-form {
+  border-color: #252c39;
+}
+
+/* Darker divider below Basic information */
+.otp-create-section-heading {
+  border-bottom-color: #252c39;
+}
+
+/* Create application button on click */
+.otp-create-actions button:active {
+  background: #cbd5e1;
+  border-color: #cbd5e1;
+}
+
+.otp-manage-summary dt,
+.otp-dashboard .otp-manage-heading p,
+.otp-dashboard .otp-key-count,
+.otp-key-create-form label span,
+.otp-key-identity code,
+.otp-key-dates dt,
+.otp-dashboard .otp-manage-breadcrumb a,
+.otp-manage-page .otp-manage-tabs button[aria-selected="false"] {
+  color: #8490a2;
+}
+
+.otp-required {
+  color: #f87171;
+}
+
+.otp-settings-top-actions {
+  justify-content: flex-end;
+  margin-bottom: 16px;
+}
+
+.otp-settings-saved {
+  color: #94a0b3;
+  font-size: 13px;
+}
