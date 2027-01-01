@@ -243,12 +243,14 @@
 
 .otp-management-page .otp-management-actions .otp-management-delete {
   text-decoration: none;
-  background: #210a10;
+  background: transparent;
   color: #ff9aaa;
-  border-color: #70182e;
+  border-color: #70404a;
 }
 
-.otp-management-actions .otp-management-delete:hover:not(:disabled) { background: #40121e; }
+.otp-management-actions .otp-management-delete:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.10);
+}
 
 .otp-management-page button:disabled {
   opacity: 0.45;
@@ -1647,4 +1649,38 @@
 .otp-settings-saved {
   color: #94a0b3;
   font-size: 13px;
+}
+
+/* Darker borders on Applications page */
+.otp-management-page .otp-management-summary > div,
+.otp-management-page .otp-management-card {
+  border-color: #222a38;
+}
+
+/* Darker horizontal dividers */
+.otp-management-page .otp-management-card-stats {
+  border-color: #222a38;
+}
+
+/* Subtle filter borders */
+#root .otp-management-page .otp-management-filters input,
+#root .otp-management-page .otp-management-filters select,
+#root .otp-management-page .otp-management-filters button {
+  border-color: #303846;
+}
+
+/* Remove rounded corners on Applications page */
+.otp-management-page .otp-management-summary > div,
+.otp-management-page .otp-management-card,
+.otp-management-page .otp-management-filters input,
+.otp-management-page .otp-management-filters select,
+.otp-management-page .otp-management-filters button {
+  border-radius: 0;
+}
+
+/* White border when filters are focused */
+#root .otp-management-page .otp-management-filters :is(input, select):focus {
+  border-color: #f8fafc;
+  outline: none;
+  box-shadow: none;
 }
