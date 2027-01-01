@@ -152,7 +152,7 @@ const description = String(
 </label>
         <Choice name="environment" title="Environment"
           options={[['sandbox', 'Sandbox'], ['production', 'Production']]}
-          hint="Environment labels are for reporting only. Sandbox can still send real SMS." />
+          hint="Sandbox simulates OTP delivery using 123456. Production sends real SMS." />
         <Choice name="status" title="Initial status"
           options={[['active', 'Active'], ['inactive', 'Disabled']]}
           hint="Disabled applications block API requests with any of their keys." />
