@@ -10,6 +10,51 @@ class ApplicationTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_owner_can_disable_and_enable_access_with_the_same_key(): void
+    {
+        $owner = User::factory()->create();
+        $app = $owner->applications()->create(['name' => 'Shop']);
+        $url = '/applications/'.$app->id;
+        $secret = $this->actingAs($owner)->postJson($url.'/keys', ['name' => 'Server'])
+            ->assertCreated()->json('secret');
+        $headers = ['Authorization' => 'Bearer '.$secret];
+        $this->actingAs(User::factory()->create())->patchJson($url, ['status' => 'inactive'])->assertNotFound();
+        $this->actingAs($owner)->patchJson($url, ['status' => 'inactive'])->assertOk();
+        $this->postJson('/api/otp/send', [], $headers)->assertForbidden()
+            ->assertJsonPath('message', 'Application is disabled. Enable it to resume API access.');
+        $this->assertNull($app->fresh()->last_used_at);
+        $this->assertDatabaseHas('application_api_keys', [
+            'application_id' => $app->id, 'last_used_at' => null,
+        ]);
+        $this->actingAs($owner)->patchJson($url, ['name' => 'New shop', 'description' => 'Updated'])
+            ->assertOk()->assertJsonPath('status', 'inactive')->assertJsonPath('name', 'New shop');
+        $this->patchJson($url, ['status' => 'active'])->assertOk();
+        // The key passes authentication and the empty payload reaches validation.
+        $this->postJson('/api/otp/send', [], $headers)->assertUnprocessable();
+    }
+
+    public function test_last_used_includes_the_utc_offset(): void
+    {
+        $owner = User::factory()->create();
+        $app = $owner->applications()->create(['name' => 'Clock']);
+        $app->last_used_at = '2026-12-20 04:40:39';
+        $app->save();
+        $this->actingAs($owner)->getJson('/applications')->assertOk()
+            ->assertJsonPath('0.last_used_at', '2026-12-20T04:40:39.000000Z');
+    }
+
+    public function test_application_settings_are_saved_and_validated(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $this->postJson('/applications', ['name' => 'Demo'])
+            ->assertCreated()->assertJsonPath('environment', 'sandbox')->assertJsonPath('status', 'active');
+        $settings = ['name' => 'Shop', 'environment' => 'production', 'status' => 'inactive'];
+        $this->postJson('/applications', $settings)->assertCreated();
+        $this->getJson('/applications')->assertOk()->assertJsonFragment($settings);
+        $this->postJson('/applications', ['name' => 'Bad', 'environment' => 'other', 'status' => 'other'])
+            ->assertJsonValidationErrors(['environment', 'status']);
+    }
+
     public function test_only_the_owner_can_create_and_list_keys_and_the_secret_is_returned_once(): void
     {
         $owner = User::factory()->create();
@@ -103,7 +148,13 @@ public function test_only_the_application_owner_can_revoke_an_api_key(): void
     $this->assertDatabaseHas('application_api_keys', ['id' => $keyId]);
 
     $this->actingAs($owner)->deleteJson($revokeUrl)->assertNoContent();
-    $this->getJson($keysUrl)->assertOk()->assertJsonCount(0);
+    $this->getJson($keysUrl)->assertOk()->assertJsonCount(1)
+        ->assertJsonPath('0.id', $keyId)
+        ->assertJsonPath('0.revoked_at', fn ($date) => is_string($date) && $date !== '');
+    $this->postJson($keysUrl, ['name' => 'Replacement'])->assertCreated();
+    $this->getJson('/applications')->assertOk()
+        ->assertJsonPath('0.api_keys_count', 2)
+        ->assertJsonPath('0.active_api_keys_count', 1);
 }
 
 public function test_application_key_authentication_rejects_revoked_keys(): void
@@ -119,7 +170,10 @@ public function test_application_key_authentication_rejects_revoked_keys(): void
     $application = $owner->applications()->create(['name' => 'My Shop']);
     $keysUrl = '/applications/'.$application->id.'/keys';
 
-    $this->getJson('/_test/application-key')->assertUnauthorized();
+    $this->getJson('/_test/application-key')->assertUnauthorized()
+        ->assertJsonPath('message', 'Invalid API key.');
+    $this->getJson('/_test/application-key', ['Authorization' => 'Bearer otpg_'.str_repeat('0', 64)])
+        ->assertUnauthorized()->assertJsonPath('message', 'Invalid API key.');
 
     $key = $this->actingAs($owner)->postJson($keysUrl)
         ->assertCreated()
@@ -133,7 +187,11 @@ public function test_application_key_authentication_rejects_revoked_keys(): void
 
     $this->deleteJson($keysUrl.'/'.$key['id'])->assertNoContent();
 
-    $this->getJson('/_test/application-key', $headers)->assertUnauthorized();
+    $this->getJson('/_test/application-key', $headers)->assertUnauthorized()
+        ->assertJsonPath('message', 'API key has been revoked.');
+    $application->update(['status' => 'inactive']);
+    $this->getJson('/_test/application-key', $headers)->assertUnauthorized()
+        ->assertJsonPath('message', 'API key has been revoked.');
 }
 
 public function test_otp_send_creates_a_challenge_for_the_authenticated_application(): void

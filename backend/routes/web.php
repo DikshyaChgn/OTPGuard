@@ -62,8 +62,8 @@ Route::group([
     'where' => ['id' => '[0-9]+'],
 ], function () {
     Route::apiResource('applications', ApplicationController::class)
-        ->only(['index', 'store', 'show'])
-        ->parameters(['applications' => 'id']);
+    ->only(['index', 'store', 'show', 'update', 'destroy'])
+    ->parameters(['applications' => 'id']);
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -73,6 +73,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/applications/{id}/keys', [ApplicationKeyController::class, 'store'])
         ->whereNumber('id')
         ->middleware('throttle:20,1');
+
+    Route::patch(
+    '/applications/{id}/keys/{keyId}',
+    [ApplicationKeyController::class, 'update']
+)->whereNumber(['id', 'keyId']);
 
     Route::delete('/applications/{id}/keys/{keyId}', [ApplicationKeyController::class, 'destroy'])
         ->whereNumber(['id', 'keyId']);
