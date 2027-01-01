@@ -446,3 +446,466 @@
   .otp-application-filters,
   .otp-application-cards { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Developer dashboard header */
+
+.otp-dashboard-content:has(.otp-home-heading) {
+  padding-top: 32px;
+}
+
+.otp-home-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding: 0;
+}
+
+.otp-dashboard .otp-home-heading h1 {
+  font-size: 36px;
+  font-weight: 500;
+  line-height: 1.12;
+}
+
+.otp-dashboard .otp-home-heading p {
+  margin: 5px 0 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #94a0b3;
+}
+
+.otp-home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.otp-home-actions button {
+  padding: 9px 16px;
+  border-radius: 0;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.otp-home-secondary {
+  background: transparent;
+  border: 1px solid #394455;
+  color: #f8fafc;
+}
+
+.otp-home-secondary:not(:disabled):hover {
+  background: #1b2232;
+  border-color: #d1d5db;
+}
+
+.otp-home-primary {
+  background: #f8fafc;
+  border: 1px solid #f8fafc;
+  color: #121a29;
+}
+
+.otp-home-primary:not(:disabled):hover {
+  background: #d1d5db;
+  border-color: #d1d5db;
+}
+
+.otp-home-actions button:disabled {
+  cursor: not-allowed;
+}
+
+/* Dashboard panels */
+
+.otp-home-panel {
+  background: var(--dashboard-surface);
+  border: 1px solid #222a38;
+  border-radius: 0;
+}
+
+.otp-home-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px;
+  border-bottom: 1px solid #222a38;
+}
+
+.otp-dashboard .otp-home-panel-header h2 {
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.otp-home-panel-header > span {
+  font-size: 13px;
+  color: #94a0b3;
+}
+
+/* Get started */
+
+.otp-started-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+ padding: 14px 20px;
+}
+
+.otp-started-row + .otp-started-row {
+  border-top: 1px solid #222a38;
+}
+
+.otp-step {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #394455;
+  font-size: 14px;
+  color: #c3cbd7;
+  border-radius: 4px;
+}
+
+.otp-step.completed {
+  background: #18372f;
+  border-color: #285347;
+  color: #6dd5b6;
+}
+
+.otp-step-information {
+  flex: 1;
+}
+
+.otp-step-information h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: #f8fafc;
+  line-height: 1.3;
+}
+
+.otp-dashboard .otp-step-information p {
+  margin: 3px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #94a0b3;
+}
+
+.otp-dashboard .otp-step-action {
+  padding: 8px 12px;
+  border: 1px solid #293241;
+  color: #f8fafc;
+  font-size: 13px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: 0.15s;
+}
+
+.otp-dashboard .otp-step-action:hover {
+  background: #222c3c;
+ border-color: #a3adbb;
+}
+
+@media (max-width: 700px) {
+  .otp-started-row {
+    flex-wrap: wrap;
+  }
+
+  .otp-step-information {
+    flex-basis: calc(100% - 48px);
+  }
+
+  .otp-step-action {
+    margin-left: 48px;
+  }
+}
+
+/* Dashboard statistics */
+
+.otp-home-statistics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.otp-home-stat {
+  padding: 20px;
+  background: var(--dashboard-surface);
+   border: 1px solid #222a38;
+  border-radius: 0;
+}
+
+.otp-home-stat h3 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #94a0b3;
+}
+
+.otp-home-stat strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: #f8fafc;
+}
+
+.otp-dashboard .otp-home-stat p {
+  margin: 14px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid #222a38;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #94a0b3;
+}
+
+@media (max-width: 700px) {
+  .otp-home-statistics {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Weekly message activity */
+
+.otp-weekly-chart {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 14px;
+  padding: 20px;
+}
+
+.otp-chart-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.otp-chart-count {
+  font-size: 14px;
+  font-weight: 500;
+  color: #f8fafc;
+}
+
+.otp-chart-track {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 120px;
+  border-bottom: 1px solid #394455;
+}
+
+.otp-chart-bar {
+  width: 45%;
+  background: #647b99;
+  transition: height 0.3s ease;
+}
+
+.otp-chart-label {
+  font-size: 12px;
+  color: #94a0b3;
+  white-space: nowrap;
+}
+
+.otp-dashboard .otp-chart-unavailable {
+  margin: 0;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .otp-weekly-chart {
+    gap: 6px;
+    padding: 14px 10px;
+  }
+
+  .otp-chart-label {
+    font-size: 10px;
+  }
+}
+
+/* Recent messages and credit changes */
+
+.otp-home-recent {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 20px;
+}
+
+.otp-panel-links {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.otp-dashboard .otp-panel-links a,
+.otp-dashboard .otp-panel-links button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 500;
+  color: #94a0b3;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.otp-dashboard .otp-panel-links a:hover {
+  color: #f8fafc;
+}
+
+.otp-panel-links button:disabled {
+  cursor: not-allowed;
+}
+
+.otp-home-empty {
+  padding: 40px 20px;
+  font-size: 14px;
+  text-align: center;
+  color: #94a0b3;
+}
+
+/* Recent message rows */
+
+.otp-recent-message {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+}
+
+.otp-recent-message + .otp-recent-message {
+  border-top: 1px solid #222a38;
+}
+
+.otp-recent-message h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: #f8fafc;
+}
+
+.otp-dashboard .otp-recent-message p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #94a0b3;
+}
+
+.otp-message-status {
+  padding: 3px 8px;
+  font-size: 11px;
+  text-transform: capitalize;
+  background: #273244;
+  color: #c3cbd7;
+}
+
+.otp-message-status.sent,
+.otp-message-status.verified {
+  background: #18372f;
+  color: #6dd5b6;
+}
+
+.otp-message-status.failed,
+.otp-message-status.blocked,
+.otp-message-status.expired {
+  background: #382329;
+  color: #f87171;
+}
+
+@media (max-width: 900px) {
+  .otp-home-recent {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Dashboard applications */
+
+.otp-dashboard .otp-home-app-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  color: #f8fafc;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+
+.otp-home-app-row + .otp-home-app-row {
+  border-top: 1px solid #222a38;
+}
+
+.otp-dashboard .otp-home-app-row:hover {
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.otp-home-app-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.otp-home-app-details h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.otp-dashboard .otp-home-app-details p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #94a0b3;
+}
+
+.otp-home-app-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.otp-home-app-badge {
+  padding: 3px 8px;
+  font-size: 11px;
+  line-height: 1.4;
+  text-transform: capitalize;
+  border: 1px solid #394455;
+  white-space: nowrap;
+}
+
+.otp-home-app-badge.production {
+  background: #282d43;
+  color: #bdb6e8;
+}
+
+.otp-home-app-badge.sandbox {
+  background: #253347;
+  color: #a6b8d3;
+}
+
+.otp-home-app-badge.active {
+  background: #18372f;
+  border-color: #285347;
+  color: #6dd5b6;
+}
+
+.otp-home-app-badge.inactive {
+  background: #382329;
+  border-color: #543139;
+  color: #f87171;
+}
+
+@media (max-width: 600px) {
+  .otp-home-app-row {
+    flex-wrap: wrap;
+  }
+}
