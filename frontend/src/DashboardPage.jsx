@@ -75,7 +75,10 @@ const hasApiKey =
     : applications.some(app => Number(app.active_api_keys_count) > 0)
 
 const hasSentOtp =
-  otpData === null ? null : Number(otpData.summary.sent) > 0
+  otpData === null
+    ? null
+    : Number(otpData.summary.sent) > 0 ||
+      Number(otpData.summary.simulated) > 0
 
 const completedSteps = [
   hasApplication,
@@ -209,7 +212,7 @@ const maxDailySent = Math.max(
 
     <strong>{otpData?.today?.sent ?? '—'}</strong>
 
-    <p>OTP messages sent today</p>
+  <p>Test messages are not counted</p>
   </div>
 
   <div className="otp-home-stat">
@@ -298,7 +301,9 @@ const maxDailySent = Math.max(
             <h3>{message.application_name}</h3>
 
            <p>
-            OTP · •••••• {String(message.recipient ?? '').replace(/\D/g, '').slice(-4)}
+              {message.environment === 'sandbox' ? 'Sandbox OTP' : 'OTP'}
+              {' · •••••• '}
+              {String(message.recipient ?? '').replace(/\D/g, '').slice(-4)}
             </p>
 
           </div>

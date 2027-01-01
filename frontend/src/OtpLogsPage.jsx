@@ -13,6 +13,7 @@ function openDatePicker(event) {
 const initialFilters = {
   search: '',
   application_id: '',
+  environment: '',
   status: '',
   from_date: '',
   to_date: '',
@@ -29,6 +30,7 @@ const statistics = [
 
 const statuses = [
   'sent',
+  'simulated',
   'verified',
   'failed',
   'expired',
@@ -232,6 +234,16 @@ export default function OtpLogsPage() {
             </select>
 
             <select
+              aria-label="Environment"
+              value={filters.environment}
+              onChange={e => updateFilter('environment', e.target.value)}
+            >
+              <option value="">All environments</option>
+              <option value="sandbox">Sandbox</option>
+              <option value="production">Production</option>
+            </select>
+
+            <select
               aria-label="Status"
               value={filters.status}
               onChange={e => updateFilter('status', e.target.value)}
@@ -309,6 +321,7 @@ export default function OtpLogsPage() {
                     <th>Challenge ID</th>
                     <th>Recipient</th>
                     <th>Application</th>
+                    <th>Environment</th>
                     <th>Status</th>
                     <th>Failed attempts</th>
                     <th>Created at (NPT)</th>
@@ -326,6 +339,12 @@ export default function OtpLogsPage() {
                       </td>
                       <td>{log.recipient}</td>
                       <td>{log.application_name}</td>
+
+                      <td>
+                      <span className={`otp-log-environment ${log.environment}`}>
+                        {log.environment}
+                      </span>
+                    </td>
 
                       <td>
                         <span

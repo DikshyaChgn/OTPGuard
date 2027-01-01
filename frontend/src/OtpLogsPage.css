@@ -54,7 +54,7 @@
 
 .otp-logs-filters {
   display: grid;
-  grid-template-columns: minmax(200px, 2fr) repeat(4, minmax(125px, 1fr)) auto;
+  grid-template-columns: minmax(180px, 2fr) repeat(5, minmax(110px, 1fr)) auto;
   gap: 10px;
   align-items: center;
 }
@@ -460,4 +460,28 @@
 .otp-log-status {
   font-size: 11px;
   font-weight: 400;
+}
+
+.otp-log-environment {
+  display: inline-block;
+  padding: 3px 8px;
+  border: 1px solid #394455;
+  font-size: 12px;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.otp-log-environment.sandbox {
+  background: #253347;
+  color: #a6b8d3;
+}
+
+.otp-log-environment.production {
+  background: #282d43;
+  color: #bdb6e8;
+}
+
+.otp-log-status.simulated {
+  background: #253347;
+  color: #a6b8d3;
 }
