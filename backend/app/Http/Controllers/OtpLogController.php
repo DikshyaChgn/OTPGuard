@@ -88,6 +88,57 @@ class OtpLogController extends Controller
             'unknown' => (int) ($counts['unknown'] ?? 0),
         ];
 
+        $todayStart = Carbon::now('Asia/Kathmandu')
+    ->startOfDay()
+    ->setTimezone(config('app.timezone'));
+
+$todayEnd = Carbon::now('Asia/Kathmandu')
+    ->startOfDay()
+    ->addDay()
+    ->setTimezone(config('app.timezone'));
+
+$todayQuery = (clone $query)
+    ->where('created_at', '>=', $todayStart)
+    ->where('created_at', '<', $todayEnd);
+
+$today = [
+    'sent' => (clone $todayQuery)
+        ->where('delivery_status', 'sent')
+        ->count(),
+
+    'failed' => (clone $todayQuery)
+        ->where('delivery_status', 'failed')
+        ->count(),
+];
+
+$weeklyActivity = [];
+
+$nepalToday = $todayStart->copy()
+    ->setTimezone('Asia/Kathmandu');
+
+for ($i = 6; $i >= 0; $i--) {
+    $day = $nepalToday->copy()->subDays($i);
+
+    $start = $day->copy()
+        ->startOfDay()
+        ->setTimezone(config('app.timezone'));
+
+    $end = $day->copy()
+        ->startOfDay()
+        ->addDay()
+        ->setTimezone(config('app.timezone'));
+
+    $weeklyActivity[] = [
+        'date' => $day->format('Y-m-d'),
+        'label' => $i === 0 ? 'Today' : $day->format('D d'),
+        'sent' => (clone $query)
+            ->where('created_at', '>=', $start)
+            ->where('created_at', '<', $end)
+            ->where('delivery_status', 'sent')
+            ->count(),
+    ];
+}
+
         // Search by phone number or challenge ID
         if (!empty($validated['search'])) {
             $search = trim($validated['search']);
@@ -140,8 +191,11 @@ class OtpLogController extends Controller
             ->withQueryString();
 
         return response()->json([
-            'summary' => $summary,
-            'logs' => $logs,
-        ])->header('Cache-Control', 'no-store');
+    'summary' => $summary,
+    'today' => $today,
+    'weekly_activity' => $weeklyActivity,
+    'logs' => $logs,
+])->header('Cache-Control', 'no-store');
+
     }
 }
