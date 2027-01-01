@@ -3,6 +3,13 @@ import PortalLayout from './PortalLayout.jsx'
 import { redirectToLogin } from './redirectToLogin.js'
 import './OtpLogsPage.css'
 
+
+function openDatePicker(event) {
+  if (event.detail && navigator.userActivation?.isActive !== false) {
+    event.currentTarget.showPicker?.()
+  }
+}
+
 const initialFilters = {
   search: '',
   application_id: '',
@@ -164,9 +171,16 @@ export default function OtpLogsPage() {
 
   return (
     <PortalLayout currentPage="otp-logs">
-      <div className="otp-logs-page">
+     <div className="otp-logs-page">
 
-        <header className="otp-logs-header">
+      <nav className="otp-logs-breadcrumb" aria-label="Breadcrumb">
+        <a href="/dashboard">Dashboard</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">OTP Logs</span>
+      </nav>
+
+      <header className="otp-logs-header">
+
           <h1>OTP Logs</h1>
           <p>
             Track OTP requests and verification activity
@@ -245,6 +259,7 @@ export default function OtpLogsPage() {
 
             <input
               type="date"
+              onClick={openDatePicker}
               aria-label="From date"
               value={filters.from_date}
               max={filters.to_date || undefined}
@@ -253,6 +268,7 @@ export default function OtpLogsPage() {
 
             <input
               type="date"
+              onClick={openDatePicker}
               aria-label="To date"
               value={filters.to_date}
               min={filters.from_date || undefined}
