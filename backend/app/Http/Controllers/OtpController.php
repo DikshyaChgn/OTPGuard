@@ -16,8 +16,20 @@ class OtpController extends Controller
             'recipient' => ['required', 'string', 'regex:/^\+[1-9][0-9]{7,14}$/D'],
         ]);
 
-        $challengeId = (string) Str::uuid();
-        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $environment = $request->attributes->get('environment');
+
+if (!in_array($environment, ['sandbox', 'production'], true)) {
+    return response()->json([
+        'message' => 'Invalid application environment.',
+    ], 403);
+}
+
+$challengeId = (string) Str::uuid();
+
+$code = $environment === 'sandbox'
+    ? '123456'
+    : str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+
         $createdAt = now();
         $expiresAt = $createdAt->copy()->addMinutes(5);
 
@@ -25,16 +37,26 @@ class OtpController extends Controller
             'id' => $challengeId,
             'application_id' => $request->attributes->get('application_id'),
             'recipient' => $validated['recipient'],
-            'delivery_status' => 'pending',
+            'environment' => $environment,
+            'delivery_status' => $environment === 'sandbox'
+                ? 'simulated'
+                : 'pending',
             'code_hash' => hash_hmac('sha256', $challengeId.':'.$code, config('app.key')),
             'expires_at' => $expiresAt,
             'created_at' => $createdAt,
             'updated_at' => $createdAt,
         ]);
-        event(new OtpDeliveryRequested($challengeId, $validated['recipient'], $code));
+        if ($environment === 'production') {
+            event(new OtpDeliveryRequested(
+                $challengeId,
+                $validated['recipient'],
+                $code
+            ));
+        }
 
         return response()->json([
             'challenge_id' => $challengeId,
+            'environment' => $environment,
             'expires_at' => $expiresAt->copy()->setTimezone('Asia/Kathmandu')->toISOString(true),
             'expires_at_display' => $expiresAt->copy()
                 ->setTimezone('Asia/Kathmandu')
@@ -50,10 +72,11 @@ class OtpController extends Controller
     ]);
 
     $verified = DB::transaction(function () use ($request, $validated) {
-        $query = DB::table('otp_challenges')
-            ->where('id', $validated['challenge_id'])
-            ->where('application_id', $request->attributes->get('application_id'));
-
+       $query = DB::table('otp_challenges')
+    ->where('id', $validated['challenge_id'])
+    ->where('application_id', $request->attributes->get('application_id'))
+    ->where('environment', $request->attributes->get('environment'));
+    
         $challenge = $query->lockForUpdate()->first();
         $now = now();
 

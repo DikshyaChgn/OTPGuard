@@ -31,11 +31,12 @@ class AuthenticateApplicationKey
             )
             ->where('application_api_keys.secret_hash', hash('sha256', $secret))
             ->select(
-                'application_api_keys.revoked_at',
-                'applications.status',
-                'application_api_keys.id as key_id',
-                'application_api_keys.application_id'
-            )
+                    'application_api_keys.revoked_at',
+                    'applications.status',
+                    'applications.environment',
+                    'application_api_keys.id as key_id',
+                    'application_api_keys.application_id'
+                )
             ->first();
 
         if ($key === null) {
@@ -73,6 +74,7 @@ class AuthenticateApplicationKey
         // Pass the authenticated IDs to the controller
         $request->attributes->set('application_id', $key->application_id);
         $request->attributes->set('api_key_id', $key->key_id);
+        $request->attributes->set('environment', $key->environment);
 
         return $next($request);
     }

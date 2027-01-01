@@ -149,6 +149,10 @@ onChange={() => setSaved(false)}
     ))}
   </div>
 
+  <small>
+  Sandbox simulates OTP delivery using 123456. Production sends real SMS.
+</small>
+
 </fieldset>
 
 <fieldset className="otp-choice">

@@ -201,7 +201,10 @@ public function test_otp_send_creates_a_challenge_for_the_authenticated_applicat
     ]);
 
     $owner = User::factory()->create();
-    $application = $owner->applications()->create(['name' => 'My Shop']);
+    $application = $owner->applications()->create([
+        'name' => 'My Shop',
+        'environment' => 'production',
+    ]);
     $payload = ['recipient' => '+12025550123'];
 
     $this->postJson('/api/otp/send', $payload)->assertUnauthorized();
@@ -236,7 +239,10 @@ public function test_otp_send_creates_a_challenge_for_the_authenticated_applicat
 public function test_otp_verify_accepts_a_code_only_once(): void
 {
     $owner = User::factory()->create();
-    $application = $owner->applications()->create(['name' => 'My Shop']);
+    $application = $owner->applications()->create([
+        'name' => 'My Shop',
+        'environment' => 'production',
+    ]);
 
     $key = $this->actingAs($owner)
         ->postJson('/applications/'.$application->id.'/keys')
@@ -271,8 +277,10 @@ public function test_otp_verify_accepts_a_code_only_once(): void
 public function test_otp_verify_rejects_expired_and_locked_challenges(): void
 {
     $owner = User::factory()->create();
-    $application = $owner->applications()->create(['name' => 'My Shop']);
-
+    $application = $owner->applications()->create([
+    'name' => 'My Shop',
+    'environment' => 'production',
+]);
     $key = $this->actingAs($owner)
         ->postJson('/applications/'.$application->id.'/keys')
         ->assertCreated()
@@ -329,7 +337,10 @@ public function test_generated_otp_can_be_verified_from_the_delivery_event(): vo
     ]);
 
     $owner = User::factory()->create();
-    $application = $owner->applications()->create(['name' => 'My Shop']);
+    $application = $owner->applications()->create([
+    'name' => 'My Shop',
+    'environment' => 'production',
+]);
     $key = $this->actingAs($owner)
         ->postJson('/applications/'.$application->id.'/keys')
         ->assertCreated()

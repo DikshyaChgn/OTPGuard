@@ -15,9 +15,10 @@ class OtpLogController extends Controller
         $validated = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
             'application_id' => ['nullable', 'integer', 'min:1'],
+            'environment' => ['nullable', 'in:sandbox,production'],
             'status' => [
                 'nullable',
-                'in:sent,verified,failed,expired,blocked,pending,unknown'
+                'in:sent,verified,failed,expired,blocked,pending,unknown,simulated'
             ],
             'from_date' => ['nullable', 'date_format:Y-m-d'],
             'to_date' => [
@@ -60,6 +61,7 @@ class OtpLogController extends Controller
                 'otp_challenges.recipient',
                 'applications.name as application_name',
                 'otp_challenges.delivery_status',
+                'otp_challenges.environment',
                 'otp_challenges.failed_attempts',
                 'otp_challenges.expires_at',
                 'otp_challenges.consumed_at',
@@ -77,6 +79,10 @@ class OtpLogController extends Controller
 
         $summary = [
             'total_requests' => (int) $counts->sum(),
+            'simulated' => (clone $query)
+            ->where('environment', 'sandbox')
+            ->where('delivery_status', 'simulated')
+            ->count(),
            'sent' => (clone $query)
     ->where('delivery_status', 'sent')
     ->count(),
@@ -98,6 +104,7 @@ $todayEnd = Carbon::now('Asia/Kathmandu')
     ->setTimezone(config('app.timezone'));
 
 $todayQuery = (clone $query)
+    ->where('environment', 'production')
     ->where('created_at', '>=', $todayStart)
     ->where('created_at', '<', $todayEnd);
 
@@ -132,10 +139,11 @@ for ($i = 6; $i >= 0; $i--) {
         'date' => $day->format('Y-m-d'),
         'label' => $i === 0 ? 'Today' : $day->format('D d'),
         'sent' => (clone $query)
-            ->where('created_at', '>=', $start)
-            ->where('created_at', '<', $end)
-            ->where('delivery_status', 'sent')
-            ->count(),
+        ->where('environment', 'production')
+        ->where('created_at', '>=', $start)
+        ->where('created_at', '<', $end)
+        ->where('delivery_status', 'sent')
+        ->count(),
     ];
 }
 
@@ -155,6 +163,11 @@ for ($i = 6; $i >= 0; $i--) {
                 'application_id',
                 $validated['application_id']
             );
+        }
+
+        // Filter by environment
+        if (!empty($validated['environment'])) {
+            $query->where('environment', $validated['environment']);
         }
 
         // Filter by OTP status
