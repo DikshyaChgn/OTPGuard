@@ -175,7 +175,7 @@
 
 .otp-log-status {
   display: inline-block;
-  padding: 5px 10px;
+  padding: 2px 6px;
   border-radius: 6px;
   font-size: 12px;
   font-weight: 600;
@@ -263,4 +263,201 @@
   .otp-logs-empty {
     padding: 20px;
   }
+}
+
+/* Darker borders and dividers */
+.otp-logs-summary,
+.otp-logs-table-panel,
+.otp-logs-empty,
+.otp-logs-summary > div,
+.otp-logs-table th,
+.otp-logs-table td {
+  border-color: #222a38;
+}
+
+/* Filter borders */
+#root .otp-logs-page .otp-logs-filters :is(input, select, button) {
+  border-color: #303846;
+}
+
+/* Preserve white focus border */
+#root .otp-logs-page .otp-logs-filters :is(input, select):focus {
+  border-color: #f8fafc;
+  outline: none;
+  box-shadow: none;
+}
+
+.otp-logs-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.otp-dashboard .otp-logs-breadcrumb a {
+  color: #8490a2;
+  text-decoration: none;
+}
+
+.otp-dashboard .otp-logs-breadcrumb a:hover {
+  color: #f8fafc;
+}
+
+.otp-logs-breadcrumb span {
+  color: #536174;
+}
+
+.otp-logs-breadcrumb span[aria-current="page"] {
+  color: #d1d5db;
+}
+
+.otp-dashboard-content:has(.otp-logs-page) {
+  padding-top: 24px;
+}
+
+/* Remove rounded corners */
+.otp-logs-summary,
+.otp-logs-table-panel,
+.otp-logs-empty,
+.otp-logs-empty a,
+.otp-logs-filters input,
+.otp-logs-filters select,
+.otp-logs-page button,
+.otp-log-status {
+  border-radius: 0;
+}
+
+/* Compact filter sizing */
+.otp-logs-filters input,
+.otp-logs-filters select,
+.otp-logs-filters button {
+  height: 36px;
+  min-height: 36px;
+  padding: 5px 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  border-radius: 0;
+}
+
+/* Consistent filter background */
+#root .otp-logs-filters input,
+.otp-logs-filters select {
+  background-color: var(--surface);
+}
+
+/* Dropdown arrow */
+.otp-logs-filters select {
+  appearance: none;
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23cbd5e1' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 14px;
+}
+
+/* Date field cursor */
+.otp-logs-filters input[type="date"] {
+  cursor: pointer;
+}
+
+/* Disabled Clear filters button */
+.otp-logs-page .otp-logs-filters button:disabled {
+  opacity: 1;
+  color: color-mix(in srgb, var(--dashboard-text) 45%, transparent);
+}
+
+@media (forced-colors: active) {
+  .otp-logs-filters select {
+    appearance: auto;
+    background-image: none;
+  }
+}
+
+/* Compact pagination buttons */
+.otp-logs-pagination button {
+  min-height: 30px;
+  padding: 4px 10px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* Separate summary cards */
+.otp-logs-summary {
+  padding: 0;
+  gap: 14px;
+  background: transparent;
+  border: none;
+}
+
+.otp-logs-page .otp-logs-summary > div {
+  padding: 18px;
+  background: var(--dashboard-surface);
+  border: 1px solid #222a38;
+  border-radius: 0;
+}
+
+/* Consistent page spacing */
+.otp-logs-page {
+  gap: 20px;
+}
+
+/* Main heading */
+.otp-logs-page .otp-logs-header h1 {
+  font-size: clamp(28px, 4vw, 36px);
+  font-weight: 500;
+  line-height: 1.12;
+  margin-bottom: 10px;
+}
+
+/* Page description */
+.otp-logs-page .otp-logs-header p {
+  font-size: 14px;
+  font-weight: 400;
+  color: #94a0b3;
+  margin-top: 0;
+}
+
+/* Summary cards */
+.otp-logs-page .otp-logs-summary > div {
+  padding: 20px 18px;
+}
+
+.otp-logs-summary dt {
+  font-size: 12px;
+  font-weight: 500;
+  color: #94a0b3;
+}
+
+.otp-logs-summary dd {
+  font-size: 24px;
+  font-weight: 500;
+}
+
+/* Filter section spacing */
+.otp-logs-filter-section {
+  margin-top: 35px;
+  margin-bottom: 35px;
+}
+
+.otp-logs-page .otp-logs-filter-section h2 {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* Table typography */
+.otp-logs-table {
+  font-size: 13px;
+}
+
+.otp-logs-table th {
+  font-size: 12px;
+  font-weight: 500;
+  color: #94a0b3;
+}
+
+/* Status badges */
+.otp-log-status {
+  font-size: 11px;
+  font-weight: 400;
 }
